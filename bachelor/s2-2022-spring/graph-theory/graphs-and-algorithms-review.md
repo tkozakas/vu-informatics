@@ -1,0 +1,39 @@
+
+1. Grafai. 
+- Grafas - yra abstrakti struktūra aprašantį rinkinį objektų, kuriame kai kurios poros susietos ryšiais, sudaro viršūnės ir briaunos.
+- Pografis - Grafas G ′ = (V ′, E ′) vadinamas grafo G = (V, E) **pografiu**, jei V ′ ⊆ V  ir E ′ ⊆ E
+- Jungusis grafas
+- Jungioji kompanente
+- Dvidalis grafas
+- Pilnasis grafas
+- Trajektorija
+- Ciklas
+- Viršūnės laipsnis
+- Gretimumo matrica
+- Orientuotas grafas
+- Stipriai jungioji komponentė
+- Viršūnės/briaunos šalinimas
+- Teorema apie viršūnių lapsnių sumą
+- Teorema siejanti dvidalį grafą su nelyginio ilgio ciklais
+2. Medis
+- Tiltas
+- Aprėpiantysis medis
+- Teiginiai:pašalinus tiltą grafe lieka dvi jungiosios komponentės; jungusis grafas su n viršūnių turi ne mažiau nei n-1 briaunų. Teiginys apie medžio briaunų skaičių.
+- Grafo diametras 
+- grafo spindulys
+- Grafo centras
+- Teiginys apie medžio centrą
+- Tiltai
+- Teiginiai apie medžius
+- Minimalusis svorinio grafo aprėpiantysis medis. 
+- Kraskalio (nesikertančių aibių duomenų struktūra) ir Primo (eilė su priotitetais) algoritmai. 
+- Orientuoto svorinio grafo minimalaus aprėpiančio orientuoto medžio (arborescence) radimo algoritmas.
+- Paieška gilyn (stekas) ir platyn (eilė) orientuotame ir neorientuotame grafe. Topologinio rūšiavimo algoritmas (paieškos gilyn taikymas). Teiginys apie šio algoritmo korektiškumą. Stipriai jungiųjų komponenčių radimo algoritmas. Trumpiausių kelių radimas orientuotame becikliame grafe (DAG).
+- Dijkstros, Belmano-Fordo algoritmai ir jų korektiškumas, Floido-Varšalo algoritmas, Trumpiausi keliai DAG’e.
+- Blokai ir iškarpos taškai, blokų grafas. 
+- Grafo jungumas ir briaunų jungumas (sąvokos, sąryšiai ir pavyzdžiai). Teiginys apie blokus ir ciklus.
+- Grafo pografių tiesinė erdvė, ciklų poerdvis, jo dimensija, fundamen-talieji grafo ciklai (sąvokos). Blokų paieškos algoritmas, naudojantis funda-mentaliuosius ciklus/paiešką platyn). Teiginys apie jo korektiškumą. Blokų paieškos algoritmas
+- Srautai. Sąvokos (transporto tinklas, skiriantysis pjūvis, skiriančiojopjūvio talpa, srautas, jo reikšmė, maksimalusis srautas, papildomasis takas). Lemos ir teoremos siejančios šias sąvokas. Edmondso-Karpo algoritmai (trumpiausio papildomo tako; didžiausios talpos papildomo tako) maksimaliam srautui rasti. Cirkuliacijos uždavinys ir jo sprendimas, panaudojant srautus (paaiškinti kaip uždavinys suvedamas į maksimalaus srauto už-davinį). Mengerio teoremos išvedimas iš srautų
+- Maksimalus poravimas grafe. Dvidalio grafo maksimalaus poravi-mo algoritmas, naudojantis srautus (paaiškinti kaip uždavinys suvedamas įmaksimalaus srauto uždavinį).Teiginysapie tobuląjį poravimą. Stabiliųjųvedybų uždavinys ir jo sprendimo algoritmas.1
+- Grafo viršūnių spalvinimas. Sąvokos (chromatinis skaičius, klika,nepriklausoma aibė).Teiginysκ(G)≤∆nereguliariąjam grafui ir κ(G) ≤ ∆ + 1 reguliariąjam.  Brooks’o teorema (Zając įrodymas). Vizingo teorema(jei yra laiko)
+- Hamiltono ciklas (Dirako-Ore teorema)
