@@ -1,0 +1,4 @@
+#ifndef MAIN_C_CONSTANTS_H
+#define MAIN_C_CONSTANTS_H
+#define MAX_TEXT_SIZE 300
+#endif //MAIN_C_CONSTANTS_H
