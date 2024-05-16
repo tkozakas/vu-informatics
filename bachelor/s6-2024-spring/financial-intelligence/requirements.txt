@@ -1,0 +1,6 @@
+numpy
+pyarrow
+pandas
+matplotlib
+yfinance
+ib_insync
