@@ -1,0 +1,307 @@
+\documentclass[12pt,numbers=enddot]{scrartcl}
+
+\input{template/preamble.tex}
+
+\usepackage{csquotes}
+\DeclareQuoteAlias{german}{lithuanian}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=4pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+\renewcommand{\lstlistingname}{Kodas}
+
+\def\projectTitle{Ilgiausios Collatz'o iteracijos paieška duotajame skaičių intervale naudojant MPI}
+\def\projectType{Lygiagretieji skaičiavimai}
+\addentry{Tomas Kozakas}
+\def\lecturer{Prof., Dr. Rimantas Vaicekauskas}
+\def\projectYear{2024}
+
+\begin{document}
+
+\printtitlepage
+\tableofcontents
+
+\section{Problemos formulavimas}
+Ilgiausios Collatz'o iteracijos paieška duotajame skaičių intervale.
+Kiekvienam \( i = 1,2,3,\ldots \)
+\begin{itemize}
+    \item \( A(0) \) - pradinis iteracijos elementas, natūralusis.
+    \item \( A(i+1) = 3 \cdot A(i) + 1 \), kai \( A(i) \) - nelyginis
+    \item \( A(i+1) = \frac{A(i)}{2} \), kai \( A(i) \) - lyginis.
+\end{itemize}
+
+\subsection{Užduoties tikslas}
+Užduoties tikslas yra suprojektuoti pateiktajai užduočiai (problemai) efektyvų lygiagretaus vykdymo algoritmą ir jį realizuoti MPI priemonėmis. Eksperimentiškai nustatyti algoritmo spartinimo, plečiamumo (scaling) charakteristikas. Pagrįsti gautuosius rezultatus.
+
+\subsection{Lygiagretus algoritmas}
+Šiame darbe pateikiama programa parašyta C kalba, kuri optimizuoja Collatz skaičiavimus, padalindama intervalą tarp procesų ir surinkdama rezultatus iš visų procesų, naudojant MPI. Pirmiausia bendras intervalas nuo 1 iki N padalijamas tarp visų procesų taip, kad kiekvienam procesui būtų priskirta apytiksliai vienoda dalis skaičių. Kiekvienas procesas apskaičiuoja Collatz žingsnius savo subintervale ir nustato maksimalų žingsnių skaičių savo dalyje. Pasibaigus skaičiavimams, kiekvienas procesas siunčia savo lokalių skaičiavimų maksimumą pagrindiniam procesui (root), kuris surenka visus rezultatus, nustato globalų maksimalų žingsnių skaičių ir išveda jį bei bendrą skaičiavimo laiką.
+
+Štai kaip kiekvienam procesui pasirenkamas diapazonas:
+\begin{lstlisting}[language=Java]
+int local_start = rank * (N / size) + (rank < N % size ? rank : N % size);
+
+// rank * (N / size): kiekvienas procesas gauna apytiksliai vienoda diapazono dali.
+// (rank < N % size ? rank : N % size): pirmieji N % size procesai gauna viena papildoma skaiciu apdoroti.
+
+int local_end = local_start + (N / size) + (rank < N % size ? 1 : 0);
+
+// local_start + (N / size): kiekvienas procesas gauna apytiksliai vienoda diapazono dali.
+// (rank < N % size ? 1 : 0): pirmieji N % size procesai gauna viena papildoma skaiciu apdoroti.
+\end{lstlisting}
+
+
+\section{Vykdymo aplinka}
+Šiam projektui buvo naudojama mif superkompiuteris su šiais techniniais parametrais:
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{Pavadinimas} & \textbf{Mazgai} & \textbf{CPU} & \textbf{GPU} & \textbf{RAM} & \textbf{HDD} & \textbf{Tinklas}            \\ \midrule
+Main         & 35/36           & 48           & 0            & 384GiB       & 0            & 1Gbit/s, 2x10Gbit/s, 4xEDR(100Gbit/s) \\ \bottomrule
+\end{tabular}
+\caption{Pagrindinio Klasterio Techninės Specifikacijos}
+\label{tab:main_cluster_specs}
+\end{table}
+
+
+\subsection{Komandinis failas viduj MIF klasterio}
+Komandinis failas viduj MIF klasterio buvo sukonfigūruotas atitinkamai:
+\begin{lstlisting}[language=bash, caption=run.sh failas su programos paleidimu, label=lst:run]
+#!/bin/bash
+#SBATCH -p main
+#SBATCH -n64
+#SBATCH -o o.out
+#SBATCH -e e.err
+
+if [ -z "$1" ]; then
+  echo "Usage: $0 <N>"
+  exit 1
+fi
+
+N=$1
+module load openmpi/4.0
+mpicc -o main main.c
+
+> o_$N.out
+
+for NP in 1 2 4 8 16 32 64
+do
+  echo "Running with $NP processes" >> o_$N.out
+  mpirun -np $NP ./main $N >> o_$N.out 2>> e_$N.err
+done
+\end{lstlisting}
+\pagebreak
+
+\section{Eksperimentinio tyrimo rezultatai}
+Buvo paleistas bash scriptas, kuris pasirinko, kiek procesoriaus branduolių naudoti ir paleidžia programą. Programa, parašyta C kalba naudojant MPI biblioteką, priima argumentą, atitinkantį Collatz'o iteracijos paiešką nuo 1 iki pateikto argumento. Ji buvo paleista su mažais intervalais nuo 1 iki 10 milijonų, taip pat ir iki 100 milijonų. Programa buvo atskirai paleista didinant procesų skaičių su 1, 2, 4, 8, 16, 32, 64. Rezultatai pateikti žemiau lentelėse (žr. \ref{table:process_time_10mln}, \ref{table:process_time_100mln}) ir grafikuose (žr. \ref{fig:spartinimas_10mln}, \ref{fig:spartinimas_100mln}).
+
+\subsection{Nuo 0 iki 10 milijonų}
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Procesorių skaičius} & \textbf{Laikas (sekundėmis)} & \textbf{Spartinimas} \\
+        \hline
+        1  & 6.341036  & 1.00 \\
+        \hline
+        2  & 3.038470  & 2.09 \\
+        \hline
+        4  & 1.437016  & 4.41 \\
+        \hline
+        8  & 0.698311  & 9.08 \\
+        \hline
+        16 & 0.329249  & 19.25 \\
+        \hline
+        32 & 0.165453  & 38.33 \\
+        \hline
+        64 & 0.078384  & 80.89 \\
+        \hline
+    \end{tabular}
+    \caption{Laikas ir spartinimas įvairiems procesorių skaičiams}
+    \label{table:process_time_10mln}
+\end{table}
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{images/spartinimas_10mln.png}
+    \caption{Spartinimo grafikas (intervalas nuo 1 iki 10 milijonų)}
+    \label{fig:spartinimas_10mln}
+\end{figure}
+
+\pagebreak
+\subsection{Nuo 0 iki 100 milijonų}
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Procesorių skaičius} & \textbf{Laikas (sekundėmis)} & \textbf{Spartinimas} \\
+        \hline
+        1  & 67.060982 & 1.00 \\
+        \hline
+        2  & 33.001378 & 2.03 \\
+        \hline
+        4  & 16.033274 & 4.18 \\
+        \hline
+        8  & 8.075146  & 8.30 \\
+        \hline
+        16 & 3.946797  & 16.99 \\
+        \hline
+        32 & 2.046958  & 32.76 \\
+        \hline
+        64 & 1.095720  & 61.20 \\
+        \hline
+    \end{tabular}
+    \caption{Laikas ir spartinimas įvairiems procesorių skaičiams}
+    \label{table:process_time_100mln}
+\end{table}
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{images/spartinimas_100mln.png}
+    \caption{Spartinimo grafikas (intervalas nuo 1 iki 100 milijonų)}
+    \label{fig:spartinimas_100mln}
+\end{figure}
+
+\section{Išvados apie pateiktojo algoritmo spartinimą bei plečiamumą}
+Remiantis duomenimis iš pateiktų lentelių ir grafikų, galime padaryti kelias svarbias išvadas apie procesorių skaičiaus įtaką Collatz skaičiavimų laikui dviejuose skirtinguose intervaluose: nuo 0 iki 10 milijonų ir nuo 0 iki 100 milijonų.
+
+\textbf{Laikų mažėjimas didinant procesorių skaičių}: Tiek intervale nuo 0 iki 10 milijonų, tiek intervale nuo 0 iki 100 milijonų, laikai mažėja didinant procesorių skaičių. \textbf{Pavyzdžiui}, naudojant 2 procesorius intervale nuo 0 iki 10 milijonų, laikas sutrumpėja nuo 6.341036 sekundžių iki 3.038470 sekundžių, o tai yra beveik 2 kartus greičiau. Panašiai ir intervale nuo 0 iki 100 milijonų, naudojant 2 procesorius laikas sutrumpėja nuo 67.060982 sekundžių iki 33.001378 sekundžių, kas taip pat yra beveik 2 kartus greičiau.
+
+\textbf{Efektyvumo mažėjimas didėjant procesorių skaičiui}: Nors procesorių skaičiaus didinimas ženkliai sumažina laiką, pastebima, kad efektyvumas mažėja didėjant procesorių skaičiui. \textbf{Pavyzdžiui}, intervale nuo 0 iki 10 milijonų, pereinant nuo 32 procesorių iki 64 procesorių, laikas sumažėja nuo 0.165453 sekundžių iki 0.078384 sekundžių, kas yra mažiau nei 2 kartus greičiau. Panašiai ir intervale nuo 0 iki 100 milijonų, pereinant nuo 32 procesorių iki 64 procesorių, laikas sumažėja nuo 2.046958 sekundžių iki 1.095720 sekundžių, kas taip pat yra mažiau nei 2 kartus greičiau.
+
+\textbf{Linijinis spartinimas pradiniame etape}: Pradiniame procesorių skaičiaus didinimo etape spartinimas yra beveik linijinis. \textbf{Pavyzdžiui}, naudojant 8 procesorius, spartinimas yra beveik 8 kartus greitesnis abiejuose intervaluose.
+
+\textbf{Diminishing returns}: Spartinimo efektyvumas mažėja didėjant procesorių skaičiui. Nors 64 procesoriai vis dar gerokai pagerina našumą, spartinimo padidėjimas nėra proporcingas procesorių skaičiaus padidėjimui. \textbf{Pavyzdžiui}, intervale nuo 0 iki 100 milijonų spartinimas pereinant nuo 32 procesorių (32.76 kartus greitesnis) iki 64 procesorių (61.20 kartus greitesnis) nėra dvigubai didesnis.
+
+\section{Programos kodas}
+\begin{lstlisting}[language=C, caption={main.c}, label=main]
+#include <mpi.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int collatz(int n) {
+    int steps = 0;
+    while (n > 1) {
+        if (n % 2 == 0) {
+            n = n / 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        steps++;
+    }
+    return steps;
+}
+
+int main(int argc, char **argv) {
+    MPI_Init(&argc, &argv);
+
+    int rank;
+    int size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+    if (argc != 2) {
+        if (rank == 0) {
+            printf("Usage: %s N\n", argv[0]);
+        }
+        MPI_Finalize();
+        return 1;
+    }
+
+    int N = atoi(argv[1]);
+
+    int local_start = rank * (N / size) + (rank < N % size ? rank : N % size);
+    int local_end = local_start + (N / size) + (rank < N % size ? 1 : 0);
+
+    int global_max_steps = 0;
+
+    int local_max_steps = 0;
+    double start_time = MPI_Wtime();
+
+    for (int i = local_start; i < local_end; i++) {
+        int steps = collatz(i);
+        if (steps > local_max_steps) {
+            local_max_steps = steps;
+        }
+    }
+
+    double end_time = MPI_Wtime();
+    double local_elapsed = end_time - start_time;
+
+    if (rank == 0) {
+        int max_steps = local_max_steps;
+        for (int i = 1; i < size; i++) {
+            int recv_steps;
+            MPI_Recv(&recv_steps, 1, MPI_INT, i, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            if (recv_steps > max_steps) {
+                max_steps = recv_steps;
+            }
+        }
+        global_max_steps = max_steps;
+    } else {
+        MPI_Send(&local_max_steps, 1, MPI_INT, 0, 0, MPI_COMM_WORLD);
+    }
+
+    if (rank == 0) {
+        printf("Maximum Collatz steps: %d\n", global_max_steps);
+        printf("Time taken: %f seconds\n", local_elapsed);
+    }
+
+    MPI_Finalize();
+    return 0;
+}
+\end{lstlisting}
+\begin{lstlisting}[language=Bash, caption={run.sh}, label=mif-cluster-file]
+#!/bin/bash
+#SBATCH -p main
+#SBATCH -n64
+#SBATCH -o o.out
+#SBATCH -e e.err
+
+if [ -z "$1" ]; then
+  echo "Usage: $0 <N>"
+  exit 1
+fi
+
+N=$1
+module load openmpi/4.0
+mpicc -o main main.c
+
+> o_$N.out
+
+for NP in 1 2 4 8 16 32 64
+do
+  echo "Running with $NP processes" >> o_$N.out
+  mpirun -np $NP ./main $N >> o_$N.out 2>> e_$N.err
+done
+\end{lstlisting}
+\printbibliography
+
+\end{document}

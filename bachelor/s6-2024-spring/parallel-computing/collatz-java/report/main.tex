@@ -1,0 +1,367 @@
+\documentclass[12pt,numbers=enddot]{scrartcl}
+
+\input{template/preamble.tex}
+
+\usepackage{csquotes}
+\DeclareQuoteAlias{german}{lithuanian}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=4pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+\renewcommand{\lstlistingname}{Kodas}
+
+\def\projectTitle{Ilgiausios Collatz'o iteracijos paieška  duotajame skaičių intervale}
+\def\projectType{Lygiagretieji skaičiavimai}
+\addentry{Tomas Kozakas}
+\def\lecturer{Prof., Dr. Rimantas Vaicekauskas}
+\def\projectYear{2024}
+
+\begin{document}
+
+\printtitlepage
+\tableofcontents
+
+\section{Problemos formulavimas}
+Problema: Ilgiausios Collatz'o iteracijos paieška  duotajame skaičių intervale.
+
+Užduoties tikslas yra suprojektuoti pateiktajai problemai efektyvų lygiagretaus vykdymo algoritmą ir jį realizuoti.
+
+Kiekvienam \( i = 1,2,3,\ldots \)
+\begin{itemize}
+    \item \( A(0) \) - pradinis iteracijos elementas, natūralusis.
+    \item \( A(i+1) = 3 \cdot A(i) + 1 \), kai \( A(i) \) - nelyginis
+    \item \( A(i+1) = \frac{A(i)}{2} \), kai \( A(i) \) - lyginis.
+\end{itemize}
+
+Pagal Collatz'o hipotezę, kiekvienam natūraliajam \( n \), po baigtinio skaičiaus žingsnių galima gauti 1.
+
+Pavyzdžiui: \( 7, 22, 11, 34, 17, 52, 26, 13, 40, 20, 10, 5, 16, 8, 4, 2, 1 \).
+
+
+\section{Lygiagretusis algoritmas}
+Kadangi kiekvienas Collatz sekos skaičius priklauso tik nuo savo pirmtako, skaičiavimą galima lengvai padalinti į dalis. Pvz., jei turime intervalą nuo 1 iki 1 milijono, galime jį suskirstyti į mažesnes dalis ir priskirti kiekvieną dalį atskirai gijai (žr. \ref{tab:collatz_interval} lentelę).
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|c|c|}
+        \hline
+        Intervalas & Ilgiausias Collatz ilgis \\
+        \hline
+        1 iki 62500 & 340 \\
+        62501 iki 125000 & 354 \\
+        125001 iki 187500 & 383 \\
+        187501 iki 250000 & 443 \\
+        250001 iki 312500 & 407 \\
+        312501 iki 375000 & 441 \\
+        375001 iki 437500 & 449 \\
+        437501 iki 500000 & 444 \\
+        500001 iki 562500 & 470 \\
+        562501 iki 625000 & 447 \\
+        625001 iki 687500 & 509 \\
+        687501 iki 750000 & 504 \\
+        750001 iki 812500 & 468 \\
+        812501 iki 875000 & 525 \\
+        875001 iki 937500 & 476 \\
+        937501 iki 1000000 & 507 \\
+        \hline
+    \end{tabular}
+    \caption{Ilgiausias Collatz ilgis kiekviename intervale}
+    \label{tab:collatz_interval}
+\end{table}
+
+\section{Vykdymo aplinka}
+Šiam projektui buvo naudojama mif superkompiuteris su šiais techniniais parametrais:
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{Pavadinimas} & \textbf{Mazgai} & \textbf{CPU} & \textbf{GPU} & \textbf{RAM} & \textbf{HDD} & \textbf{Tinklas}            \\ \midrule
+Main         & 35/36           & 48           & 0            & 384GiB       & 0            & 1Gbit/s, 2x10Gbit/s, 4xEDR(100Gbit/s) \\ \bottomrule
+\end{tabular}
+\caption{Pagrindinio Klasterio Techninės Specifikacijos}
+\label{tab:main_cluster_specs}
+\end{table}
+
+Testavimo programa buvo parašyta ant Java, pasinaudojant Java gijomis, kurios yra sukurtos ir valdomos per `ExecutorService` klasę, leidžiančią valdyti gijų grupę ir jų vykdymą.
+Programos kodą galima rasti šio dokumento pabaigoje (žr. \ref{java-main},\ref{java-collatz-calc}, \ref{java-collatz-task} kodą).
+
+Komandinis failas viduj MIF klasterio buvo sukonfigūruotas atitinkamai:
+\begin{lstlisting}[language=bash, caption=run.sh failas su programos paleidimu, label=lst:run]
+#!/bin/bash
+
+START=$1
+END=$2
+MODE=$3
+THREADS=$4
+
+javac -d build src/*.java
+java -Xss5m -Xmx1g -cp build Main $START $END $MODE $THREADS
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, caption=run\_collatz\_experiment.sh failas su experimentais, label=lst:run_experiment]
+#!/bin/bash
+
+if [ "$#" -ne 4 ]; then
+    echo "Usage: ./run_collatz_experiment.sh <cores> <mode> <start> <end>"
+    exit 1
+fi
+
+CORES=$1
+MODE=$2
+START=$3
+END=$4
+
+mkdir -p output
+
+for THREADS in 1 2 4 8 16 32; do
+  OUTPUT_FILE="output/collatz_c${CORES}_t${THREADS}.out"
+  echo "Running with $CORES core(s) from $START to $END with $THREADS thread(s) in $MODE mode."
+  sbatch --exclusive --ntasks=1 --nodes=1 --cpus-per-task $CORES -o $OUTPUT_FILE run.sh $START $END $MODE $THREADS
+  echo "Find output in ${OUTPUT_FILE}"
+done
+\end{lstlisting}
+\pagebreak
+Skriptai (žr. \ref{lst:run}, \ref{lst:run_experiment}) yra skirti vykdomi su SLURM. Kiekviena užduotis yra vykdoma nustatant konkretų skaičių CPU branduolių ir gijų skaičių. Rezultatai kiekvienai konfigūracijai yra saugomi atskiruose failuose.
+
+Trumpas \textbf{sbatch} komandas paaiškinimas:
+\begin{enumerate}
+  \item \textbf{--exclusive} \\
+  Užtikrina, kad darbas naudos tik jam skirtus mazgus, neleidžiant kitiems darbams juos naudoti.
+  
+  \item \textbf{--ntasks=1} \\
+  Nustato, kad bus vykdoma viena užduotis.
+  
+  \item \textbf{--nodes=1} \\
+  Nurodo, kad užduotis bus vykdoma tik ant vieno mazgo.
+  
+  \item \textbf{--cpus-per-task=\$CORES} \\
+  Skiria nustatytą skaičių procesoriaus branduolių kiekvienai užduočiai.
+\end{enumerate}
+
+\section{Eksperimentinio tyrimo rezultatai}
+
+\begin{table}[ht]
+\centering
+\caption{Skaičiavimo laikai ms (milisekundės) nuo 1 iki 10 mln., priklausomai nuo branduolių ir gijų skaičiaus}
+\label{tab:calculation_times_1_10mln}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Branduolių Sk. / Gijų Sk. & 1 gija & 2 gijos & 4 gijos & 8 gijos & 16 gijos & 32 gijos \\ \midrule
+\textbf{8 branduoliai}    & 7229   & 3823    & 1985    & 1045    & 599      & 558      \\
+\textbf{16 branduoliai}   & 7233   & 3825    & 2001    & 1044    & 559      & 463      \\
+\textbf{32 branduoliai}   & 7227   & 3780    & 1998    & 1053    & 600      & 530      \\ \bottomrule
+\end{tabular}
+
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/speed_graph_1_10mln.png}
+    \caption{Spartinimas nuo 1 iki 10 mln. naudojant įvairų gijų skaičių}
+    \label{fig:speed_graph_1_10mln}
+\end{figure}
+\pagebreak
+\begin{table}[ht]
+\centering
+\caption{Skaičiavimo laikai ms (milisekundės) nuo 1 iki 1 mlrd., priklausomai nuo branduolių ir gijų skaičiaus}
+\label{tab:calculation_times_1_1mlrd}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Branduolių Sk. / Gijų Sk. & 1 gija & 2 gijos & 4 gijos & 8 gijos & 16 gijos & 32 gijos \\ \midrule
+\textbf{8 branduoliai}   & 923846 & 477311 & 241465 & 104500 & 65167 & 35060 \\
+\textbf{16 branduoliai}  & 923935 & 477432 & 241620 & 127065 & 65151 & 34600 \\
+\textbf{32 branduoliai}  & 923851 & 479926 & 241427 & 126761 & 64455 & 34463 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/speed_graph_1_1mlrd.png}
+    \caption{Spartinimas nuo 1 iki 1 mlrd. naudojant įvairų gijų skaičių}
+    \label{fig:speed_graph_1_1mlrd}
+\end{figure}
+
+Taigi, spartinimas vyksta tiek su mažais intervalais nuo 1 iki 10 mln. (žr. \ref{tab:calculation_times_1_10mln}), tiek su dideliais nuo 1 iki 1 mlrd. (žr. \ref{tab:calculation_times_1_1mlrd}) Tačiau matosi, kad skirtumas tarp intervalų yra ryškesnis didesniuose intervaluose.
+
+\section{Išvados apie pateiktojo algoritmo spartinimą bei plečiamumą}
+Iš pateiktų duomenų ir grafikų (žr. \ref{tab:calculation_times_1_10mln}, \ref{tab:calculation_times_1_1mlrd}), aiškiai matyti, kad skaičiavimų spartinimas didinant gijų skaičių yra ryškus visose branduolių konfigūracijose, tačiau spartinimas yra beveik tiesiškas tik dideliuose skaičiavimų intervaluose, pavyzdžiui, nuo 1 iki 1 milijardo. 
+Mažesnius intervalus, kaip nurodyta lentelėje, kur skaičiavimo intervalas yra nuo 1 iki 10 milijonų. Pereinant nuo vienos iki dviejų gijų skaičiavimo laikas beveik perpus sumažėja - nuo 7229 ms iki 3823 ms. Tačiau tolesnis gijų skaičiaus didinimas jau nebeužtikrina tokio spartinimo. Spartinimą su 8 branduoliais galima pamatyti lentelėje:
+\begin{table}[htbp]
+\centering
+\caption{Spartinimas nuo 1 iki 10 mln. ir nuo 1 iki 1 mlrd.}
+\label{tab:acceleration_table}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Intervalas & Spartinimas (1 iki 10 mln.) & Spartinimas (1 iki 1 mlrd.) \\ 
+\midrule
+1 gija & 1.89 & 1.94 \\
+2 gijos & 3.64 & 3.83 \\
+4 gijos & 6.92 & 8.84 \\
+8 gijos & 12.07 & 14.18 \\
+16 gijų & 12.96 & 26.35 \\
+32 gijos & 12.96 & 26.35 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Spartinimas apskaičiuotas naudojant šią formulę:
+\[
+\text{Spartinimas} = \frac{\text{Pirmosios bazinės būsenos greitis}}{\text{Kiekvienos kito greitis}}
+\]
+
+
+\section{Programos kodas}
+\begin{lstlisting}[language=Java, caption={Main Java class}, label=java-main]
+    public class Main {
+    public static void main(String[] args) {
+        if (args.length < 4) {
+            System.out.println("Usage: java CollatzCalculator <startRange> <endRange> <mode> <threadsCount>");
+            System.out.println("<mode> should be 'debug' or 'fast'");
+            return;
+        }
+
+        long startRange = Long.parseLong(args[0]);
+        long endRange = Long.parseLong(args[1]);
+        String mode = args[2];
+        int threadsCount = Integer.parseInt(args[3]);
+
+        CollatzCalculator calculator = new CollatzCalculator(startRange, endRange, mode, threadsCount);
+        calculator.run();
+    }
+}
+\end{lstlisting}
+
+\pagebreak
+\begin{lstlisting}[language=Java, caption={CollatzCalculator Java class}, label=java-collatz-calc]
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+public class CollatzCalculator implements Runnable {
+    private final long startRange;
+    private final long endRange;
+    private final String mode;
+    private final int threadsCount;
+
+    public CollatzCalculator(long startRange, long endRange, String mode, int threadsCount) {
+        this.startRange = startRange;
+        this.endRange = endRange;
+        this.mode = mode;
+        this.threadsCount = threadsCount;
+    }
+
+    @Override
+    public void run() {
+        System.out.println("Operating in " + mode.toUpperCase() + " mode.");
+        System.out.println("Testing with " + threadsCount + " threads.");
+
+        long startTime = System.nanoTime();
+
+        runCalculations(startRange, endRange, threadsCount, mode);
+
+        long endTime = System.nanoTime();
+        long duration = TimeUnit.NANOSECONDS.toMillis(endTime - startTime);
+
+        System.out.println("Calculation with " + threadsCount + " threads took: " + duration + " ms\n");
+    }
+
+    public static void runCalculations(long startRange, long endRange, int threadsCount, String mode) {
+        ExecutorService executor = Executors.newFixedThreadPool(threadsCount);
+
+        long intervalLength = (endRange - startRange + 1) / threadsCount;
+        long currentStart = startRange;
+
+        for (int i = 0; i < threadsCount; i++) {
+            long currentEnd = (i == threadsCount - 1) ? endRange : currentStart + intervalLength - 1;
+            executor.execute(new CollatzTask(currentStart, currentEnd, mode));
+            currentStart = currentEnd + 1;
+        }
+
+        executor.shutdown();
+        try {
+            executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            System.out.println("Execution was interrupted.");
+        }
+    }
+}
+\end{lstlisting}
+
+\pagebreak
+\begin{lstlisting}[language=Java, caption={CollatzTask Java class}, label=java-collatz-task]
+public class CollatzTask implements Runnable {
+    private final long startRange;
+    private final long endRange;
+    private final String mode;
+
+    public CollatzTask(long startRange, long endRange, String mode) {
+        this.startRange = startRange;
+        this.endRange = endRange;
+        this.mode = mode;
+    }
+
+    @Override
+    public void run() {
+        long startTime = System.currentTimeMillis();
+        if (mode.equals("debug")) {
+            System.out.println("Starting task in debug mode for range: " + startRange + " to " + endRange);
+            try {
+                Thread.sleep(1000); // Sleep for 1 second
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        long maxLengthNumber = 0;
+        int maxLength = 0;
+
+        for (long i = startRange; i <= endRange; i++) {
+            int length = calculateCollatzLength(i);
+            if (length > maxLength) {
+                maxLength = length;
+                maxLengthNumber = i;
+            }
+        }
+
+        long endTime = System.currentTimeMillis(); // End timing
+        long taskDuration = endTime - startTime; // Calculate duration
+
+        if ("debug".equals(mode)) {
+            System.out.println("Task for range: " + startRange + " to " + endRange + " finished. Max length: " +
+                    maxLength + " for number: " + maxLengthNumber + ". Time taken: " + taskDuration + " ms");
+        }
+    }
+
+    private int calculateCollatzLength(long n) {
+        if (n == 1) return 1;
+        long next = n % 2 == 0 ? n / 2 : 3 * n + 1;
+        return 1 + calculateCollatzLength(next);
+    }
+}
+\end{lstlisting}
+
+\printbibliography
+
+\end{document}
