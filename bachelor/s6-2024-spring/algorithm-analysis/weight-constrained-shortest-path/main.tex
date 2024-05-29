@@ -1,0 +1,306 @@
+\documentclass{VUMIFInfKursinis}
+\usepackage{algorithmicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{bm}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{url}
+\usepackage{tabularx}
+\university{Vilniaus universitetas}
+\faculty{Matematikos ir informatikos fakultetas}
+\institute{Informatikos institutas}  % Užkomentavus šią eilutę - institutas neįtraukiamas į titulinį
+\department{Informatikos katedra}
+\papertype{Algoritmų analizė}
+\title{Riboto svorio trumpiausio kelio uždavinys}
+\titleineng{Shortest Weight-Constrained Path}
+\status{3 kurso 1 grupės studentas}
+\author{Tomas Kozakas}
+\supervisor{Asist., Dr. Valdas Dičiūnas}
+\date{Vilnius \\ 2024}
+\setmonofont{DejaVuSansMono.ttf}[Scale=0.85]
+\usepackage{xcolor}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=4pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+\renewcommand{\lstlistingname}{Kodas}
+
+
+\bibliography{bibliografija} 
+
+\makeatletter
+\lst@InputCatcodes
+\def\lst@DefEC{\lst@CCECUse \lst@ProcessLetter
+  ^^^^0105^^^^010d^^^^0119^^^^0117^^^^012f^^^^0161^^^^0173^^^^016b^^^^017e^^^^0104^^^^010c^^^^0118^^^^0116^^^^012e^^^^0160^^^^0172^^^^016a^^^^017d%
+  ^^00}
+\lst@RestoreCatcodes
+\makeatother
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+
+
+\section{Riboto svorio trumpiausio kelio uždavinys}
+Grafo teorijoje riboto svorio trumpiausio kelio uždavinys yra toks uždavinys, kur reikia rasti kelią tarp dviejų grafo viršūnių (arba mazgų), kad jį sudarančių briaunų svorių suma būtų kuo mažesnė ir kad bendras svoris neviršytų limito. 
+
+\subsection*{Sudėtingumo klasė}
+Ši problema yra NP-hard, tai reiškia, kad nėra žinomas joks polinominio laiko algoritmas, galintis išspręsti visas šios problemos atvejus. Sudėtingumas kyla dėl kelio paieškos ir apribojimų.
+
+\subsection*{Praktiniai Taikymai}
+Šio tipo problema yra įprasta logistikoje ir transporte, kur tikslas gali būti sąnaudų arba kelionės laiko minimizavimas, laikantis transporto priemonės talpos arba kelionės atstumo ribų.
+
+\subsection*{Problemos apibrėžimas:} 
+Duotas grafas \( G = (V, E) \), kur:
+\begin{itemize}
+    \item \( V \) yra viršūnių (mazgų) aibė,
+    \item \( E \) yra briaunų, jungiančių šias viršūnes, aibė.
+\end{itemize}
+Kiekviena briauna \( (u, v) \in E \) turi priskirtą svorį \( w(u, v) \), kuris gali reikšti sąnaudas, atstumą ar kitą matą, kurį reikia minimizuoti. Be to, kiekviena briauna turi papildomą atributą, pavyzdžiui, talpą ar kitą svorio apribojimą \( c(u, v) \).
+
+\textbf{Tikslas:} Rasti trumpiausią kelią nuo pradžios viršūnės \( s \) iki pabaigos viršūnės \( t \), tokį, kad keliui priskirtų svorių suma būtų minimizuota, o keliui priskirtų apribojimų suma nebūtų didesnė už duotąjį limitą \( C \).
+
+\textbf{Matematinė formulė:}
+\[
+\text{minimizuoti} \, w(P)
+\]
+\[
+\text{su sąlyga} \, c(P) \leq C
+\]
+kur \( P \) yra kelias nuo \( s \) iki \( t \) grafui \( G \), \( w(P) \) yra svorių suma kelyje \( P \), o \( c(P) \) yra apribojimų suma kelyje \( P \).
+
+
+\section{Pavyzdys}
+Reikia rasti paprastą kelią nuo viršūnės \( s \) iki viršūnės \( t \) taip, kad bendras svoris neviršytų 10, ir kelio ilgis būtų kuo mažesnis.
+
+\subsection*{Duomenys}
+Tarkime, kad turime grafą \( G = (V, E) \), kur:
+\begin{itemize}
+    \item \( V = \{s, a, b, c, d, e, t\} \) - viršūnių aibė.
+    \item Briaunų sąrašas ir jų ilgis bei svoris pateikiami žemiau:
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Briauna} & \textbf{Ilgis} & \textbf{Svoris} \\
+\hline
+    \( (s, a) \) & 4 & 3 \\
+    \( (s, b) \) & 6 & 5 \\
+    \( (a, c) \) & 5 & 2 \\
+    \( (b, c) \) & 3 & 4 \\
+    \( (b, d) \) & 2 & 1 \\
+    \( (c, d) \) & 4 & 2 \\
+    \( (c, e) \) & 7 & 5 \\
+    \( (d, e) \) & 1 & 1 \\
+    \( (d, t) \) & 3 & 3 \\
+    \( (e, t) \) & 2 & 2 \\
+\hline
+\end{tabular}
+\end{center}
+
+\pagebreak
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/graph.png}
+    \caption{Grafo vaizdas}
+    \label{fig:enter-label}
+\end{figure}
+
+\subsection*{Galimi Keliai}
+\begin{enumerate}
+    \item \textbf{Kelias 1}: $s \rightarrow a \rightarrow c \rightarrow e \rightarrow t$
+    \begin{itemize}
+        \item Bendras svoris = $3 + 2 + 5 + 2 = 12$ (Viršija $W$)
+        \item Bendras ilgis = $4 + 5 + 7 + 2 = 18$
+    \end{itemize}
+    
+    \item \textbf{Kelias 2}: $s \rightarrow b \rightarrow d \rightarrow e \rightarrow t$
+    \begin{itemize}
+        \item Bendras svoris = $5 + 1 + 1 + 2 = 9$ (Telpa į $W$)
+        \item Bendras ilgis = $6 + 2 + 1 + 2 = 11$
+    \end{itemize}
+    
+    \item \textbf{Kelias 3}: $s \rightarrow b \rightarrow c \rightarrow d \rightarrow t$
+    \begin{itemize}
+        \item Bendras svoris = $5 + 4 + 2 + 3 = 14$ (Viršija $W$)
+        \item Bendras ilgis = $6 + 3 + 4 + 3 = 16$
+    \end{itemize}
+    
+    \item \textbf{Kelias 4}: $s \rightarrow b \rightarrow d \rightarrow t$
+    \begin{itemize}
+        \item Bendras svoris = $5 + 1 + 3 = 9$ (Telpa į $W$)
+        \item Bendras ilgis = $6 + 2 + 3 = 11$
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{Optimalus Kelias}
+
+\textbf{Keliai 2 ir 4} abi telpa į svorio ribą $W = 10$, abu keliai yra lygiai tokio pačio ilgio, todėl, atsižvelgiant į ilgį, jie yra vienodai minimalūs.
+
+
+\pagebreak
+\section{Floyd-Warshall algoritmas}
+\begin{lstlisting}[language=python, caption=Floyd-Warshall algoritmas, label=lst:brute]
+graph = {
+    's': {'a': (4, 3), 'b': (6, 5)},
+    'a': {'c': (5, 2)},
+    ...
+}
+
+def floyd_warshall_with_weights(graph, weight_limit):
+    # Visi grafo virsuniu pavadinimai
+    nodes = list(graph.keys())
+    # Atstumu matrica
+    dist = {node: {node2: float('inf') for node2 in nodes} for node in nodes}
+    # Svorio matrica
+    weight = {node: {node2: float('inf') for node2 in nodes} for node in nodes}
+    # Pirmtaku matrica
+    pred = {node: {node2: None for node2 in nodes} for node in nodes} 
+    # Nustatomi pradines reiksmes
+    for u in nodes:
+        dist[u][u] = 0  # Atstumas is virsunes i save pati yra 0
+        weight[u][u] = 0  # Svoris is virsunes i save pati yra 0
+    for u in graph:
+        for v in graph[u]:
+            dist[u][v], weight[u][v] = graph[u][v]
+            pred[u][v] = u
+    # Floyd-Warshall algoritmas
+    for k in nodes:
+        for i in nodes:
+            for j in nodes:
+                if dist[i][k] + dist[k][j] < dist[i][j] and weight[i][k] + weight[k][j] <= weight_limit:
+                     # Atnaujinamas trumpiausias atstumas
+                    dist[i][j] = dist[i][k] + dist[k][j] 
+                    # Atnaujinamas bendras svoris
+                    weight[i][j] = weight[i][k] + weight[k][j]
+                    # Atnaujinamas pirmtakas
+                    pred[i][j] = pred[k][j]
+
+    return dist, pred
+    
+def reconstruct_path(parents, start, end):
+    path = []
+    current_node = end
+    while current_node != start:
+        path.append(current_node)
+        current_node = parents[current_node]
+    path.append(start)
+    path.reverse()  # Kelias yra atvirkstinis, todel apverciamas
+    return path
+
+def find_shortest_path_within_weight_limit(graph, start, end, weight_limit):
+    # Pagrindine funkcija
+    dist, pred = floyd_warshall_with_weights(graph, weight_limit)  # Algoritmo vykdymas
+    shortest_path = reconstruct_path(pred[start], start, end)  # Kelio rekonstrukcija
+    return shortest_path, dist[start][end]  # Grazinamas kelias ir jo ilgis
+\end{lstlisting}
+
+\subsection*{Sudėtingumas}
+
+Algoritmo laiko sudėtingumas yra \(O(n^3)\) ir atminties sudėtingumas \(O(n^2)\), kur \(n\) yra grafo viršūnių skaičius.
+
+\begin{enumerate}
+    \item \textbf{Inicijavimas:} Atstumų, svorių ir pirmtakų matricų inicijavimas reikalauja \(O(n^2)\) operacijų, nes pradinės reikšmės nustatomos kiekvienai viršūnių porai
+    \item \textbf{Pagrindinis algoritmas:} Trys įdėti ciklai iteruoja per visus \(n\) grafo viršūnes, dėl ko atliekama \(n \times n \times n = n^3\) iteracijų.
+    \item \textbf{Kelio Atstatymas:} Funkcija \texttt{reconstruct\_path} grįžta atgal per pirmtakų matricą, kad sukonstruotų kelią nuo pabaigos viršūnės iki pradžios viršūnės. Ši operacija vyksta su \(O(n)\) sudėtingumu blogiausiu atveju, kur \(n\) yra kelią sudarančių viršūnių skaičius.
+\end{enumerate}
+
+
+\section{A* algoritmas}
+\begin{lstlisting}[language=python, caption=A* algoritmas, label=lst:heuristic]
+import heapq
+graph = {
+    's': {'a': (4, 3), 'b': (6, 5)},
+    ...
+}
+
+def heuristic(node, end):
+    return 0
+
+def a_star_with_weight_limit(graph, start, end, weight_limit):
+    # Inicializuoja atstumus, svorius iki begalybes
+    distances = {node: float('inf') for node in graph}
+    weights = {node: float('inf') for node in graph}
+    # Inicializuoja pirmtakų zodyną
+    parents = {node: None for node in graph}
+    distances[start], weights[start] = 0, 0 
+    
+    # Pirmenybes eile atsižvelgdama i euristini atstuma iki pabaigos tasko
+    priority_queue = [(0 + heuristic(start, end), 0, start, 0)]
+    while priority_queue:
+        current_priority, current_weight, current_node, current_distance = heapq.heappop(priority_queue)
+        
+        if current_node == end:
+            if weights[end] <= weight_limit:
+                # Grazina atstuma ir kelia
+                return distances[end], reconstruct_path(parents, start, end)
+            else:
+                # Grazina begalybe, jei kelias neimanomas
+                return float('inf'), []
+
+        for neighbor, (distance, weight) in graph[current_node].items():
+            distance_through_current = current_distance + distance
+            weight_through_current = current_weight + weight
+            # Atnaujina atstuma ir svori, jei geresnis kelias ir neviršija svorio limito
+            if distance_through_current < distances[neighbor] and weight_through_current <= weight_limit:
+                distances[neighbor] = distance_through_current
+                weights[neighbor] = weight_through_current
+                parents[neighbor] = current_node
+                priority = distance_through_current + heuristic(neighbor, end) # prioritetas
+                heapq.heappush(priority_queue, (priority, weight_through_current, neighbor, distance_through_current))
+                
+    return float('inf'), []  # Jei kelias nerastas, grazina begalybe ir tuscia kelia
+
+def reconstruct_path(parents, start, end):
+    path = []
+    current_node = end
+    while current_node != start:
+        path.append(current_node)
+        current_node = parents[current_node]
+    path.append(start)
+    path.reverse()  # Kelias yra atvirkstinis, todel apverciamas
+    return path
+\end{lstlisting}
+\pagebreak
+\subsection*{Sudėtingumas}
+Čia \( n \) reiškia viršūnių skaičių grafe, o \( m \) - briaunų skaičių. A* algoritmo laiko sudėtingumas yra priklausomas nuo euristinės funkcijos ir yra įvertinamas kaip \(O(m \log n)\) = \(O(b^d)\), kur \(b\) yra vidutinis šakų skaičius (branching factor) ir \(d\) yra tikslaus kelio ilgis. Šis sudėtingumas gali variuoti nuo geriausio atvejo, kai heuristika yra ideali, iki blogiausio atvejo.
+\begin{enumerate}
+\item \textbf{Inicializavimas:} Atstumų, svorių ir pirmtakų žodynų inicializavimas reikalauja \(O(n)\) operacijų, kur \(n\) yra viršūnių skaičius grafe.
+\item \textbf{Pagrindinis algoritmas:} Kadangi kiekviena viršūnė gali būti įtraukta į prioritetinę eilę daugiau nei vieną kartą (priklausomai nuo heuristikos ir grafo struktūros), įdėjimo ir išėmimo operacijos prioritetinėje eilėje vyksta su \(O(\log n)\) sudėtingumu kiekvienai operacijai. Bendras operacijų skaičius priklauso nuo heuristikos tikslumo ir gali siekti \(O(m)\), kur \(m\) yra briaunų skaičius.
+\item \textbf{Kelio atstatymas:} Funkcija \texttt{reconstruct\_path} vykdoma su \(O(n)\) sudėtingumu.
+\end{enumerate}
+
+Šiame kodo pavyzdyje \ref{lst:heuristic}, dėl paprastumo, pasirinkta euristinė funkcija, kuri visiems grafo mazgams grąžina 0. Šis pasirinkimas paverčia A* algoritmą ekvivalentu Dijkstra algoritmui, kuriuo sudėtingumas yra \(O((n+m) \log n)\), kur \(n\) yra viršūnių skaičius, o \(m\) yra briaunų skaičius. Tačiau, pasirinkus kitokią heuristiką, algoritmo veikimo greitis ir efektyvumas gali ženkliai skirtis. Pavyzdžiui, pasirinkus Euklido tiesioginės atstumo (Euclidean straight-line distance) heuristiką, rezultatai gali būti gerokai geresni.
+
+\printbibliography[heading=bibintoc] % Literatūros šaltiniai aprašomi
+
+\appendix  % Priedai
+
+
+\end{document}

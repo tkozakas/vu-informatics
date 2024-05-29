@@ -1,0 +1,738 @@
+\documentclass{VUMIFInfKursinis}
+\usepackage{algorithmicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{bm}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{hyperref}  % Nuorodų aktyvavimas
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=black,
+    citecolor=black,
+    pdftitle={Projektas},
+    pdfpagemode=FullScreen,
+}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\university{Vilniaus universitetas}
+\faculty{Matematikos ir informatikos fakultetas}
+\institute{Informatikos institutas}  % Užkomentavus šią eilutę - institutas neįtraukiamas į titulinį
+\department{Informatikos katedra}
+\papertype{Algoritmų analizė}
+\title{Hamiltono ciklas}
+\titleineng{Užduotis - 24}
+\status{3 kurso 1 grupės studentas}
+\author{Tomas Kozakas}
+\supervisor{Asist., Dr. Valdas Dičiūnas}
+\date{Vilnius \\ 2024}
+\setmonofont{DejaVuSansMono.ttf}[Scale=0.85]
+\usepackage{xcolor}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=4pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+\renewcommand{\lstlistingname}{Kodas}
+\usepackage{hyperref}  % Nuorodų aktyvavimas
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=black,
+    citecolor=black
+}
+ 
+
+\bibliography{bibliografija.bib} 
+
+\makeatletter
+\lst@InputCatcodes
+\def\lst@DefEC{\lst@CCECUse \lst@ProcessLetter
+  ^^^^0105^^^^010d^^^^0119^^^^0117^^^^012f^^^^0161^^^^0173^^^^016b^^^^017e^^^^0104^^^^010c^^^^0118^^^^0116^^^^012e^^^^0160^^^^0172^^^^016a^^^^017d%
+  ^^00}
+\lst@RestoreCatcodes
+\makeatother
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+
+\section{Įvadas}
+\subsection{Užduotis}
+
+\begin{flushleft}
+\textbf{Duota:} Neorientuotas grafas G, turintis n viršūnių ir m briaunų. \\
+\textbf{Rasti:} Hamiltono ciklą C grafe G arba nustatyti, kad duotas grafas nėra Hamiltono grafas.
+\end{flushleft}
+
+\subsection{Užduoties aprašymas}
+
+Hamiltono ciklas yra svarbi sąvoka grafo teorijoje. Šios problemos sprendimui nėra žinomas polinominio laiko algoritmas, todėl ji priklauso NP sudėtingumo klasei. Tačiau tam tikrais atvejais šiai užduočiai galima rasti efektyvius algoritmus.
+
+Analizuojant šį uždavinį gali tekti susidurti su papildomomis sąvokomis ir apibrėžimais, iš kurių kiekvieną apibrėšime eigoje.
+
+\textbf{Apibrėžimas 1.} Grafas $G = (V, E)$ yra neorientuotas, jei kiekviena briauna $(v_i, v_j) \in E$ sujungia du skirtingus viršūnių rinkinio $V$ elementus.
+
+\textbf{Apibrėžimas 2.} Hamiltono ciklas grafe $G$ yra uždaras kelias, einantis per kiekvieną viršūnę tik vieną kartą ir grįžtantis į pradinę viršūnę.
+
+\textbf{Apibrėžimas 3.} Grafas, turintis bent vieną Hamiltono ciklą, vadinamas Hamiltono grafu.
+
+\subsection{Darbo tikslas}
+Darbo tikslas yra realizuoti algoritmą, kuris galėtų nustatyti, ar duotas grafas G yra Hamiltono grafas, ar ne ir išanalizuoti. Šiam tikslui bus naudojami du skirtingi algoritmai:
+\begin{itemize}
+\item \textbf{Tikslus} - Paieška su grįžimu (angl. Backtracking)
+\item \textbf{Tikimybinis} - Angluin-Valiant
+\end{itemize}
+
+\section{Paieška su grįžimu}
+
+Paieška su grįžimu (angl. Backtracking) \cite{wilf1994algorithms} yra sistemingas metodas, kuris gali būti naudojamas Hamiltono ciklui grafuose rasti. Šis algoritmas veikia rekursyviai, išbandydamas visas galimas viršūnių sekas ir grįždamas atgal, jei randa, kad dabartinė seka negali būti pratęsta į Hamiltono ciklą. Algoritmo veikimo principas yra toks:
+
+\begin{enumerate}
+    \item Pradėti nuo pradinės viršūnės $v_0$ ir įtraukti ją į kelio sąrašą.
+    \item Naudoti rekursinę funkciją, kuri bando išplėsti esamą kelią:
+    \begin{enumerate}
+        \item Jei kelias apima visas $n$ viršūnes ir paskutinė viršūnė yra susijusi su pradine viršūne, kelias uždarytas ir rasta Hamiltono ciklas.
+        \item Kitaip, ieškoti kaimynų, kurie dar nėra įtraukti į kelią.
+        \item Pridėti kaimyną į kelią ir iškviesti rekursinę funkciją iš šios naujos viršūnės.
+        \item Jei kelias baigiasi nesėkmingai, pašalinti paskutinę viršūnę ir bandyti kitą kaimyną.
+    \end{enumerate}
+    \item Jei visos rekursinės paieškos baigiasi nesėkmingai, grąžinti, kad Hamiltono ciklas neegzistuoja.
+\end{enumerate}
+
+Algoritmo implementacija Python kalboje:
+\begin{lstlisting}[language=Python, caption={Paieškos su grįžimu implementacija Python}, label=backtracking]
+def hamiltono_ciklas_backtracking(G, pradzia):
+    n = len(G.nodes)
+    kelias = [pradzia]
+
+    def backtracking(v):
+        if len(kelias) == n:
+            return kelias[0] in G.neighbors(v)
+        for kaimynas in G.neighbors(v):
+            if kaimynas not in kelias:
+                kelias.append(kaimynas)
+                if backtracking(kaimynas):
+                    return True
+                kelias.pop()
+        return False
+
+    if backtracking(pradzia):
+        return kelias
+    else:
+        return None
+\end{lstlisting}
+
+Backtracking algoritmas Hamiltono ciklo radimui, laiko sudėtingumas yra eksponentinis \(O(n!)\), kur n yra viršūnių skaičius grafu. 
+
+\section{Angluin-Valiant}
+Angluin-Valiant algoritmas \cite{mchugh_algorithmic} yra tikimybinis metodas ir turi labai kuklų tikslą: arba jis suranda Hamiltono ciklą, arba nepavyksta jo rasti. 
+Algoritmo veikimo principas yra toks:
+
+\begin{enumerate}
+    \item \textbf{Inicializacija}:
+    \begin{enumerate}
+        \item Sukurti grafiko \( G \) kopiją \( G' \).
+        \item Pradinę viršūnę \( s \) nustatyti kaip dabartinę viršūnę \( ndp \).
+        \item Inicializuoti tuščią sąrašą \( kelias \) briaunoms saugoti.
+    \end{enumerate}
+    \item \textbf{Pagrindinis Ciklas}:
+    \begin{enumerate}
+        \item Tol, kol bus rastas Hamiltono ciklas arba nustatytas, kad to padaryti neįmanoma:
+        \begin{enumerate}
+            \item Patikrinti, ar dabartinė viršūnė \( ndp \) neturi kaimyninių viršūnių grafike \( G' \):
+            \begin{enumerate}
+                \item Jei taip, grąžinti None, nurodant nesėkmę.
+                \item Priešingu atveju, pasirinkti atsitiktinę kaimyninę viršūnę \( v \) iš \( ndp \).
+            \end{enumerate}
+            \item Pašalinti briauną \( (ndp, v) \) iš \( G' \).
+            \item Jei \( v \neq s \) ir \( v \) dar nėra kelyje:
+            \begin{enumerate}
+                \item Pridėti briauną \( (ndp, v) \) į kelią.
+                \item Nustatyti \( ndp \) kaip \( v \).
+            \end{enumerate}
+            \item Jei \( v \neq s \), bet \( v \) jau yra kelyje:
+            \begin{enumerate}
+                \item Rasti kaimyninę viršūnę \( u \), kuri yra arčiau \( ndp \) kelio atžvilgiu.
+                \item Pašalinti briauną \( (u, v) \) iš kelio.
+                \item Pridėti briauną \( (ndp, v) \) į kelią.
+                \item Nustatyti \( ndp \) kaip \( u \).
+            \end{enumerate}
+            \item Patikrinti, ar kelias apima visas viršūnes ir paskutinė viršūnė jungiasi su pradine viršūne:
+            \begin{enumerate}
+                \item Jei taip, nutraukti ciklą ir užbaigti ciklą.
+            \end{enumerate}
+        \end{enumerate}
+    \end{enumerate}
+    \item \textbf{Ciklo Užbaigimas}:
+    \begin{enumerate}
+        \item Pridėti briauną \( (ndp, s) \) į kelią, kad užbaigtumėte Hamiltono ciklą.
+        \item Grąžinti Hamiltono ciklą kaip viršūnių seką.
+    \end{enumerate}
+\end{enumerate}
+
+\pagebreak
+Algoritmo implementacija Python kalboje:
+\begin{lstlisting}[language=Python, caption={Angluin-Valiant implementacija Python}, label=angluin-valiant]
+def hamiltono_ciklas_tikimybinis(G, pradzia):
+    def rasti_cikla(G, pradzia):
+        G_kopija = G.copy()
+        ndp = pradzia
+        kelias = []
+
+        while True:
+            if len(list(G_kopija.neighbors(ndp))) == 0:
+                return None
+            else:
+                v = random.choice(list(G_kopija.neighbors(ndp)))
+                G_kopija.remove_edge(ndp, v)
+                if v != pradzia and v not in [x[1] for x in kelias]:
+                    kelias.append((ndp, v))
+                    ndp = v
+                elif v != pradzia and v in [x[1] for x in kelias]:
+                    u = next(u for u, v2 in kelias if v2 == v)
+                    kelias.remove((u, v))
+                    kelias.append((ndp, v))
+                    ndp = u
+
+            if len(kelias) == len(G.nodes) - 1 and pradzia in G.neighbors(ndp):
+                break
+
+        kelias.append((ndp, pradzia))
+        return [pradzia] + [v for u, v in kelias]
+
+    return rasti_cikla(G, pradzia)
+\end{lstlisting}
+Hamiltono ciklo problema yra NP-pilna, ir blogiausiu atveju Angluin-Valiant algoritmas pasižymi eksponentiniu laiko sudėtingumu \(O(n!)\), kur n yra viršūnių skaičius grafu. Angluin ir Valiant parodė, kad tam tikromis sąlygomis algoritmas veikia daug geriau vidutiniškai. Ypač, atsitiktiniams grafikams su pakankamai dideliu briaunų tikimybe, algoritmas gali rasti Hamiltono ciklą polinominio laiko ribose
+\(O(n\log^2n)\)
+
+\section{Algoritmų analizavimas}
+Taigi, kaip jau buvo jau paminėta tikslus paieškos su grįžimu algoritmo sudėtingumas ir tikimybinis Angluin-Valiant algoritmai blogiausiu atvėju yra \(O(n!)\) laiko sudėtingumo, tačiau Angluin-Valiant, tam tikromis sąlygomis, ypač, atsitiktiniams grafikams su pakankamai dideliu briaunų tikimybe, algoritmas gali rasti Hamiltono ciklą polinominio laiko ribose \(O(n\log^2n)\).
+
+Tam, kad išanalizuoti ir palyginti Angluin-Valiant ir grįžimo sugrįžimo (backtracking) algoritmus Hamiltono ciklui rasti, buvo sukurta Python programa \ref{experiment}, kuri automatiškai generuoja atsitiktinius grafus, pradžios viršūnę ir matuoja abiejų algoritmų vykdymo trukmę. Angluin-Valiant algoritmas bus paleistas 10 kartų papildomai, dėl jo specifikos. Grafai buvo generuojami su atsitiktiniais briaunų ir viršūnių skaičiais, atsižvelgiant į grafo dydį. 
+Skaičiuojant laiką darbo kontekste \textbf{Grafo dydis} yra grafo viršūnių skaičius $n$, kuris programoje generuojamas nuo 3 iki nurodyto dydžio, padauginus ant dviejų kiekvieną iteraciją, o \textbf{briaunų skaičius} $m$ bus $(n*(n-1)) / 2$. Taip pat naudojamas \textbf{bandymų skaičius} kiekvieno dydžio grafas generuojamas kiek yra nurodyta kartų tam, kad būtų gautas vidutinis vykdymo laikas. Lentelėje \ref{experiment-table} ir grafuose \ref{fig:backtracking-graph}, \ref{fig:angluin-valiant-graph} galima pamatyti rezultatus, kaip priklauso veikimo trukmė nuo grafo dydžio.  Lentelėje \ref{accuracy-table} galima pamatyti algoritmų tikslumą, didinant viršūnių skaičių grafe.
+
+\subsection{Greitis}
+
+\begin{table}[h]
+\centering
+\caption{Algoritmų vykdymo vidutinės trukmės palyginimas 20 bandymų}
+\label{experiment-table}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Grafo dydis & Backtracking vid. trukmė (ms) & Tikimybinis vid. trukmė (ms) & Briaunų sk. \\
+\hline
+3    & 0.013 & 0.147 & 3 \\
+6    & 0.016 & 0.110 & 15 \\
+12   & 0.053 & 0.231 & 66 \\
+24   & 0.062 & 0.803 & 276 \\
+48   & 0.394 & 2.953 & 1128 \\
+96   & 0.751 & 12.346 & 4560 \\
+192  & 2.284 & 57.668 & 18336 \\
+384  & 10.255 & 240.385 & 73536 \\
+768  & 48.986 & 1234.339 & 294528 \\
+1536 & 247.801 & 5566.233 & 1178880 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/backtracking-graph.png}
+    \caption{Backtracking algoritmo vidutinės trukmės priklausomybė nuo grafo dydžio}
+    \label{fig:backtracking-graph}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/angluin-valiant-graph.png}
+    \caption{Angluin-Valiant algoritmo vidutinės trukmės priklausomybė nuo grafo dydžio}
+    \label{fig:angluin-valiant-graph}
+\end{figure}
+
+\subsection{Tikslumas}
+
+\begin{table}[H]
+\centering
+\caption{Backtracking ir Tikimybinio algoritmo tikslumo palyginimas (1000 bandymų)}
+\label{accuracy-table}
+\begin{tabular}{|c|c|c|}
+\hline
+Grafo dydis & Backtracking tikslumas & Tikimybinis tikslumas \\
+\hline
+3  & 0.441 & 0.441 \\
+4  & 0.666 & 0.523 \\
+5  & 0.843 & 0.681 \\
+6  & 0.970 & 0.740 \\
+7  & 0.987 & 0.774 \\
+8  & 0.998 & 0.815 \\
+9  & 0.998 & 0.845 \\
+10 & 1.000 & 0.881 \\
+11 & 1.000 & 0.903 \\
+12 & 1.000 & 0.931 \\
+13 & 1.000 & 0.938 \\
+14 & 1.000 & 0.943 \\
+15 & 1.000 & 0.955 \\
+16 & 1.000 & 0.971 \\
+17 & 1.000 & 0.983 \\
+18 & 1.000 & 0.987 \\
+19 & 1.000 & 0.991 \\
+20 & 1.000 & 0.994 \\
+21 & 1.000 & 0.992 \\
+22 & 1.000 & 0.995 \\
+23 & 1.000 & 0.999 \\
+24 & 1.000 & 0.999 \\
+25 & 1.000 & 0.999 \\
+26 & 1.000 & 0.999 \\
+27 & 1.000 & 1.000 \\
+28 & 1.000 & 1.000 \\
+29 & 1.000 & 0.999 \\
+30 & 1.000 & 1.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/accuracy-graph.png}
+    \caption{Backtracking ir Tikimybinio algoritmo tikslumo palyginimas (1000 bandymų)}
+    \label{fig:accuracy-graph}
+\end{figure}
+
+
+Aukščiau pateikta lentelė (\ref{accuracy-table}) ir grafikas (\ref{fig:accuracy-graph}) parodo, kad tikimybinis algoritmas pasiekia didelį tikslumą tik su didesniais grafais, turinčiais daug briaunų.
+
+Iš pradžių, kai grafo dydis yra mažas (pvz., 3-5), tikimybinio algoritmo tikslumas yra mažesnis nei backtracking algoritmo.
+
+Tačiau didėjant grafo dydžiui, tikimybinio algoritmo tikslumas žymiai pagerėja. Nuo grafo dydžio 10 ir toliau tikimybinis algoritmas pasiekia daugiau nei 88\% tikslumą, o nuo dydžio 20 - beveik 100\%. Tai rodo, kad didesniuose grafuose, kurie turi daug briaunų, tikimybinis algoritmas tampa labai efektyvus. Dideliuose grafuose yra daugiau kelių ir ciklų, todėl tikimybinis algoritmas turi didesnę sėkmės tikimybę rasti Hamiltono ciklą net ir per vieną bandymą.
+
+Backtracking algoritmas, priešingai, nuo pat pradžių demonstruoja labai aukštą tikslumą, kuris greitai pasiekia 100\%. Tai rodo, kad backtracking metodas yra patikimesnis mažiems grafams, tačiau didesniuose grafuose jo našumas gali būti ribojamas dėl didėjančios skaičiavimo sudėtingumo.
+
+
+\section{Programa}
+Prie darbo pridedama programa skirta palyginti Angluin-Valiant ir grįžimo sugrįžimo (backtracking) algoritmus Hamiltono ciklui rasti grafuose. Programa gali generuoti atsitiktinius grafus, skaityti grafus iš failų, vykdyti eksperimentus ir vizualizuoti rezultatus.
+\subsection*{Naudojimo aprašymas}
+\textbf{Komandų Eilutės Naudojimas:} Programa gali būti paleista tiesiai iš komandų eilutės su papildomais argumentais. Galimi argumentai:
+\begin{itemize}
+    \item --graph\_size: Nurodo maksimalų grafo dydį eksperimentams.
+    \item --trials: Nurodo bandymų skaičius eksperimentams
+    \item --file: Nurodo failo pavadinimą su matrica, aprašančia grafiką.
+    \item --accuracy: Padaryti algoritmų tikslumo palyginimą
+\end{itemize}
+\textbf{Pavyzdys:}
+\begin{lstlisting}[language=bash]
+python main.py --graph_size 10 --trials 10000
+python main.py --file graphs/matrix_n6_m6.txt
+python main.py --graph_size 100 --trials 10 --accuracy
+\end{lstlisting}
+
+\subsection*{Meniu Naudojimas:} Paleidus programą be argumentų
+\begin{lstlisting}[language=bash]
+python main.py
+\end{lstlisting}
+
+Vartotojui bus pateiktas meniu:
+\begin{enumerate}
+    \item \textbf{Skaityti grafą iš failo (matrica)}: Bus nuskaityta matrica, grafas bus vizualizuotas ir bus paleisti algoritmai.
+    \item \textbf{Generuoti atsitiktinį grafą}: Bus sugeneruotas ir vizualizuotas grafas.
+    \item \textbf{Eksperimentai}: Nuo 3 iki nurodyto grafo dydžio, algoritmai bus paleisti po bandymų kartų.
+    \item \textbf{Tikslumas:} Nuo 3 iki nurodyto grafo dydžio, algoritmai bus paleisti po bandymų kartų.
+    \item \textbf{Išeiti}
+\end{enumerate}
+
+\printbibliography[heading=bibintoc] % Literatūros šaltiniai aprašomi
+
+\section{Priedai}
+
+\begin{lstlisting}[language=Python, caption={main.py}, label=experiment]
+import argparse
+import os
+import random
+import time
+
+import networkx as nx
+import pandas as pd
+
+from backtracking import hamiltono_ciklas_backtracking
+from probabilistic import hamiltono_ciklas_tikimybinis
+from visualisation import sukurti_grafa, vizualizuoti_grafa, vizualizuoti_grafo_trukme, vizualizuoti_tiksluma
+
+
+def generuoti_atsitiktines_briaunas(n, m):
+    briaunos = set()
+    while len(briaunos) < m:
+        u = random.randint(1, n)
+        v = random.randint(1, n)
+        if u != v:
+            briaunos.add((u, v))
+    return list(briaunos)
+
+
+def skaityti_matrica_is_failo(failo_pavadinimas):
+    with open(failo_pavadinimas, 'r') as f:
+        matrica = [list(map(int, line.strip().split())) for line in f]
+    return sukurti_grafa_is_matricos(matrica)
+
+
+def sukurti_grafa_is_matricos(matrica):
+    G = nx.Graph()
+    n = len(matrica)
+    for i in range(n):
+        for j in range(n):
+            if matrica[i][j] == 1:
+                G.add_edge(i + 1, j + 1)
+    return G
+
+
+def palyginti_algoritmus(G, vizualizuoti=False):
+    pradzia = 1
+    if vizualizuoti:
+        vizualizuoti_grafa(G)
+
+    # Backtracking Algoritmas
+    pradzios_laikas = time.time()
+    ciklas_backtracking = hamiltono_ciklas_backtracking(G, pradzia)
+    pabaigos_laikas = time.time()
+    laikas_backtracking = (pabaigos_laikas - pradzios_laikas) * 1000
+    backtracking_found = ciklas_backtracking is not None
+    if vizualizuoti:
+        spausdinti_laika("Backtracking", ciklas_backtracking, pabaigos_laikas, pradzios_laikas)
+
+    # Tikimybinis Algoritmas
+    pradzios_laikas = time.time()
+    ciklas_tikimybinis = hamiltono_ciklas_tikimybinis(G, pradzia, bandymu_skaicius=1)
+    pabaigos_laikas = time.time()
+    laikas_tikimybinis = (pabaigos_laikas - pradzios_laikas) * 1000
+    probabilistic_found = ciklas_tikimybinis is not None
+    if vizualizuoti:
+        spausdinti_laika("Tikimybinis", ciklas_tikimybinis, pabaigos_laikas, pradzios_laikas)
+
+    return laikas_backtracking, laikas_tikimybinis, backtracking_found, probabilistic_found
+
+
+def atlikti_eksperimentus(grafo_dydis, bandymu_skaicius):
+    rezultatai = []
+
+    dydis = 6
+    while dydis <= grafo_dydis:
+        bendra_backtracking_trukme = 0
+        bendra_tikimybinis_trukme = 0
+        bendra_briaunu_skaicius = 0
+        backtracking_successes = 0
+        probabilistic_successes = 0
+
+        for _ in range(bandymu_skaicius):
+            n = dydis
+            m = (n * (n - 1)) // 2
+            briaunos = generuoti_atsitiktines_briaunas(n, m)
+            G = sukurti_grafa(n, briaunos)
+            laikas_backtracking, laikas_tikimybinis, backtracking_found, probabilistic_found = palyginti_algoritmus(G)
+
+            bendra_backtracking_trukme += laikas_backtracking
+            bendra_tikimybinis_trukme += laikas_tikimybinis
+            bendra_briaunu_skaicius += m
+            backtracking_successes += backtracking_found
+            probabilistic_successes += probabilistic_found
+
+        vidutine_backtracking_trukme = bendra_backtracking_trukme / bandymu_skaicius
+        vidutine_tikimybinis_trukme = bendra_tikimybinis_trukme / bandymu_skaicius
+        vidutinis_briaunu_skaicius = bendra_briaunu_skaicius / bandymu_skaicius
+        backtracking_accuracy = backtracking_successes / bandymu_skaicius
+        probabilistic_accuracy = probabilistic_successes / bandymu_skaicius
+
+        rezultatai.append((dydis, vidutine_backtracking_trukme, vidutine_tikimybinis_trukme, vidutinis_briaunu_skaicius,
+                           backtracking_accuracy, probabilistic_accuracy))
+        print(f"Grafo dydis: {dydis}, "
+              f"Backtracking vidut. trukmė: {vidutine_backtracking_trukme:.3f} ms, "
+              f"Tikimybinis vidut. trukmė: {vidutine_tikimybinis_trukme:.3f} ms, "
+              f"Briaunų sk.: {vidutinis_briaunu_skaicius:.3f}, "
+              f"Backtracking tikslumas: {backtracking_accuracy:.2f}, "
+              f"Tikimybinis tikslumas: {probabilistic_accuracy:.2f}")
+
+        dydis *= 2
+
+    df = pd.DataFrame(rezultatai, columns=[
+        'Grafo dydis',
+        'Backtracking vidut. trukmė (ms)',
+        'Tikimybinis vidut. trukmė (ms)',
+        'Briaunų sk.',
+        'Backtracking tikslumas',
+        'Tikimybinis tikslumas'
+    ])
+    df['Briaunų sk.'] = df['Briaunų sk.'].map('{:g}'.format)
+
+    print(df.to_string())
+    vizualizuoti_grafo_trukme(df)
+    vizualizuoti_tiksluma(df)
+
+
+def spausdinti_laika(pavadinimas, ciklas, pabaigos_laikas, pradzios_laikas):
+    print(f"{pavadinimas} Algoritmas Laikas: {(pabaigos_laikas - pradzios_laikas) * 1000:.3f} ms")
+    if ciklas:
+        print(f"Hamiltono Ciklas: {ciklas}")
+    else:
+        print("Hamiltono Ciklas nerastas")
+
+
+def palyginti_algoritmu_tiksluma(dydis, bandymu_skaicius):
+    rezultatai = []
+    n = 3
+    while n <= dydis:
+        bendra_backtracking_tikslumas = 0
+        bendra_tikimybinis_tikslumas = 0
+
+        for _ in range(bandymu_skaicius):
+            m = (n * (n - 1)) // 2
+            briaunos = generuoti_atsitiktines_briaunas(n, m)
+            G = sukurti_grafa(n, briaunos)
+
+            _, _, backtracking_found, probabilistic_found = palyginti_algoritmus(G)
+            bendra_backtracking_tikslumas += backtracking_found
+            bendra_tikimybinis_tikslumas += probabilistic_found
+
+        vidutinis_backtracking_tikslumas = bendra_backtracking_tikslumas / bandymu_skaicius
+        vidutinis_tikimybinis_tikslumas = bendra_tikimybinis_tikslumas / bandymu_skaicius
+        rezultatai.append((n, vidutinis_backtracking_tikslumas, vidutinis_tikimybinis_tikslumas))
+
+        print(f"Grafo dydis: {n}, "
+              f"Backtracking tikslumas: {vidutinis_backtracking_tikslumas:.2f}, "
+              f"Tikimybinis tikslumas: {vidutinis_tikimybinis_tikslumas:.2f}")
+        n += 1
+
+    df = pd.DataFrame(rezultatai, columns=[
+        'Grafo dydis',
+        'Backtracking tikslumas',
+        'Tikimybinis tikslumas'
+    ])
+    print(df.to_string())
+    vizualizuoti_tiksluma(df)
+
+
+def run_menu():
+    while True:
+        print("Pasirinkite veiksmą:")
+        print("1. Skaityti grafą iš failo (matrica)")
+        print("2. Generuoti atsitiktinį grafą")
+        print("3. Eksperimentai")
+        print("4. Tikslumas")
+        print("0. Išeiti")
+
+        choice = input("Įveskite pasirinkimo numerį: ")
+
+        if choice == '1':
+            grafas_dir = 'graphs'
+            files = [f for f in os.listdir(grafas_dir) if f.endswith('.txt')]
+            print("Galimi failai:")
+            for i, file in enumerate(files):
+                print(f"{i + 1}. {file}")
+            file_choice = int(input("Pasirinkite failo numerį: ")) - 1
+            failo_pavadinimas = os.path.join(grafas_dir, files[file_choice])
+            G = skaityti_matrica_is_failo(failo_pavadinimas)
+            palyginti_algoritmus(G, vizualizuoti=True)
+        elif choice == '2':
+            n = int(input("Įveskite grafo dydį (n): "))
+            briaunas = generuoti_atsitiktines_briaunas(n, (n * (n - 1)) // 2)
+            G = sukurti_grafa(n, briaunas)
+            palyginti_algoritmus(G, vizualizuoti=True)
+        elif choice == '3':
+            n = int(input("Įveskite maksimalų grafo dydį eksperimentams: "))
+            bandymu_skaicius = int(input("Įveskite bandymų skaičių eksperimentams: "))
+            atlikti_eksperimentus(n, bandymu_skaicius)
+        elif choice == '4':
+            n = int(input("Įveskite grafo dydį: "))
+            bandymu_skaicius = int(input("Įveskite bandymų skaičių: "))
+            palyginti_algoritmu_tiksluma(n, bandymu_skaicius)
+        elif choice == '0':
+            break
+        else:
+            print("Neteisingas pasirinkimas. Bandykite dar kartą.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description='Hamiltono Ciklo Algoritmai')
+    parser.add_argument('--graph_size', type=int, help='Maksimalus grafo dydis eksperimentams')
+    parser.add_argument('--trials', type=int, help='Bandymų skaičius eksperimentams')
+    parser.add_argument('--file', type=str, help='Failo pavadinimas su matrica')
+    parser.add_argument('--accuracy', action='store_true', help='Palyginti algoritmų tikslumą')
+
+    args = parser.parse_args()
+
+    if args.graph_size:
+        if args.accuracy:
+            palyginti_algoritmu_tiksluma(args.graph_size, args.trials if args.trials else 10000)
+        else:
+            atlikti_eksperimentus(args.graph_size, args.trials if args.trials else 10000)
+    elif args.file:
+        G = skaityti_matrica_is_failo(args.file)
+        palyginti_algoritmus(G, vizualizuoti=True)
+    else:
+        run_menu()
+\end{lstlisting}
+\pagebreak
+\begin{lstlisting}[language=Python, caption={Paieškos su grįžimu implementacija Python}, label=backtracking]
+def hamiltono_ciklas_backtracking(G, pradzia):
+    n = len(G.nodes)
+    kelias = [pradzia]
+
+    def backtracking(v):
+        if len(kelias) == n:
+            return kelias[0] in G.neighbors(v)
+        for kaimynas in G.neighbors(v):
+            if kaimynas not in kelias:
+                kelias.append(kaimynas)
+                if backtracking(kaimynas):
+                    return True
+                kelias.pop()
+        return False
+
+    if backtracking(pradzia):
+        return kelias
+    else:
+        return None
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption={Angluin-Valiant implementacija Python}, label=angluin-valiant]
+def hamiltono_ciklas_tikimybinis(G, pradzia, bandymu_skaicius=1):
+    def rasti_cikla(G, pradzia):
+        G_kopija = G.copy()
+        ndp = pradzia
+        kelias = []
+
+        while True:
+            if len(list(G_kopija.neighbors(ndp))) == 0:
+                return None  # Jei nebera kaimynu
+            else:
+                v = random.choice(list(G_kopija.neighbors(ndp)))  # Pasirenkamas atsitiktinis kaimynas
+                G_kopija.remove_edge(ndp, v)
+                if v != pradzia and v not in [x[0] for x in kelias]:  # Jei kelias neįtrauktas į kelio sąrašą
+                    kelias.append((ndp, v))
+                    ndp = v
+                elif v != pradzia and v in [x[0] for x in kelias]:  # Jei kelias įtrauktas į kelio sąrašą
+                    u = next(u for u, v2 in kelias if v2 == v)  # Randamas kelias iki pasirinkto kaimyno
+                    kelias.remove((u, v))
+                    kelias.append((ndp, v))
+                    ndp = u
+
+            if len(kelias) == len(G.nodes) - 1 and pradzia in G.neighbors(ndp):
+                break  # Jei visi viršūnės yra kelyje ir pradinė viršūnė yra kaimynas paskutinei viršūnei
+
+        kelias.append((ndp, pradzia))
+        return [pradzia] + [v for u, v in kelias]
+
+    for _ in range(bandymu_skaicius):
+        result = rasti_cikla(G, pradzia)
+        if result is not None:
+            return result
+    return None
+\end{lstlisting}
+\pagebreak
+\appendix  % Priedai
+\begin{lstlisting}[language=Python, caption={visualization.py}, label=visualisation]
+import matplotlib.pyplot as plt
+import networkx as nx
+
+
+def sukurti_grafa(n, briaunos):
+    G = nx.Graph()
+    G.add_nodes_from(range(1, n))
+    G.add_edges_from(briaunos)
+    return G
+
+
+def vizualizuoti_tiksluma(df):
+    plt.figure(figsize=(10, 6))
+    plt.plot(df['Grafo dydis'], df['Backtracking tikslumas'], label='Backtracking tikslumas', marker='o')
+    plt.plot(df['Grafo dydis'], df['Tikimybinis tikslumas'], label='Tikimybinis tikslumas', marker='o')
+    plt.xlabel('Grafo dydis')
+    plt.ylabel('Tikslumas')
+    plt.title('Algoritmų tikslumo palyginimas')
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+def vizualizuoti_grafa(G):
+    pos = nx.spring_layout(G)
+    nx.draw(G, pos, with_labels=True, node_color='lightblue', edge_color='gray')
+    plt.show()
+
+
+def plot_algorithm_time(grafo_dydis, trukme, label, color, title, xlabel='Grafo dydis', ylabel='Vidut. trukmė (ms)'):
+    plt.figure(figsize=(10, 6))
+    plt.plot(grafo_dydis, trukme, label=label, color=color)
+    plt.xlabel(xlabel)
+    plt.ylabel(ylabel)
+    plt.title(title)
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+def vizualizuoti_backtracking_trukme(df):
+    plot_algorithm_time(
+        df['Grafo dydis'],
+        df['Backtracking vidut. trukmė (ms)'],
+        label='Backtracking vidut. trukmė (ms)',
+        color='blue',
+        title='Backtracking algoritmo vidutinės trukmės priklausomybė nuo grafo dydžio'
+    )
+
+
+def vizualizuoti_tikimybinis_trukme(df):
+    plot_algorithm_time(
+        df['Grafo dydis'],
+        df['Tikimybinis vidut. trukmė (ms)'],
+        label='Tikimybinis vidut. trukmė (ms)',
+        color='green',
+        title='Tikimybinis algoritmo vidutinės trukmės priklausomybė nuo grafo dydžio'
+    )
+
+
+def vizualizuoti_abu_algoritmus(df):
+    plt.figure(figsize=(10, 6))
+    plt.plot(df['Grafo dydis'], df['Backtracking vidut. trukmė (ms)'], label='Backtracking vidut. trukmė (ms)', color='blue')
+    plt.plot(df['Grafo dydis'], df['Tikimybinis vidut. trukmė (ms)'], label='Tikimybinis vidut. trukmė (ms)', color='green')
+    plt.xlabel('Grafo dydis')
+    plt.ylabel('Vidut. trukmė (ms)')
+    plt.title('Algoritmų vidutinės trukmės priklausomybė nuo grafo dydžio')
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+def vizualizuoti_grafo_trukme(df):
+    vizualizuoti_backtracking_trukme(df)
+    vizualizuoti_tikimybinis_trukme(df)
+    vizualizuoti_abu_algoritmus(df)
+\end{lstlisting}
+
+
+\end{document}
