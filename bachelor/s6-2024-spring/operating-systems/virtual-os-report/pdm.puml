@@ -1,0 +1,94 @@
+@startuml
+
+' User Profiles Table
+entity "user_profiles" as u {
+  user_id: uuid <<PK>>
+  --
+  first_name: text
+  last_name: text
+  registration_date: datetime
+  phone_number: text
+}
+
+' Users by Phone Number Table
+entity "users_by_phonenumber" as up {
+  phone_number: text <<PK>>
+  --
+  password_hash: text
+  user_id: uuid
+}
+
+' Categories Table
+entity "categories" as c {
+  category_id: uuid <<PK>>
+  --
+  name: text
+  attributes: list<text>
+}
+
+' Listings Table
+entity "listings" as l {
+  list_id: uuid <<PK>>
+  --
+  user_id: uuid
+  category_id: uuid
+  category_name: text
+  title: text
+  description: text
+  is_valid: bool
+  attributes: map<text, text>
+}
+
+' Listings Table
+entity "newest_listings" as ld {
+  date_bucket: text <<PK>>
+  created_at: datetime <<CK Desc>>
+  --
+  user_id: uuid
+  category_id: uuid
+  category_name: text
+  title: text
+  description: text
+  is_valid: bool
+  attributes: map<text, text>
+}
+
+' Listings by User Table
+entity "listings_by_user" as lu {
+  user_id: uuid <<PK>>
+  created_at: datetime <<CK Desc>>
+  listing_id: uuid <<CK Desc>>
+  --
+  category_id: uuid
+  category_name: text
+  title: text
+  description: text
+  is_valid: bool
+}
+
+' Listings by Category Table
+entity "listings_by_category" as lc {
+  category_id: uuid <<PK>>,
+  date_bucket: text <<PK>>,
+  is_valid: bool <<CK Asc>>,
+  created_at: datetime <<CK Desc>>,
+  listing_id: uuid <<CK Desc>>,
+  --
+  user_id: uuid,
+  category_name: text,
+  title: text
+  description: text
+}
+
+' Comments by Listing Table
+entity "comments_by_listing" as cl {
+  listing_id: uuid <<PK>>,
+  created_at: datetime <<CK Desc>>,
+  comment_id: uuid <<CK Desc>>
+  --
+  user_id: uuid
+  user_name: text
+  comment: text
+}
+
+@enduml

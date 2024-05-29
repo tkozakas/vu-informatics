@@ -1,0 +1,544 @@
+\documentclass[12pt,numbers=enddot]{scrartcl}
+
+\input{template/preamble.tex}
+
+\usepackage[newfloat]{minted}
+\usemintedstyle{pastie}
+
+\captionsetup[listing]{labelfont=default,labelsep=space}
+\SetupFloatingEnvironment{listing}{name=Kodas}
+
+\usepackage{csquotes}
+\DeclareQuoteAlias{german}{lithuanian}
+
+\def\projectTitle{OS projektas}
+\def\projectType{Operacinės sistemos}
+\addentry{Tomas Kozakas, Daniil Samuilov}
+\def\lecturer{Partn. Doc. Rokas Masiulis}
+\def\projectYear{2024}
+
+\begin{document}
+
+\printtitlepage
+\tableofcontents
+
+\section{Užduoties tikslai}
+
+\subsection{Virtualios ir Realios mašinos projektas}
+Virtualios ir relios mašinos projektas\textsuperscript{\ref{virt_real_os_ref}}
+\begin{itemize}
+    \item Sukurti virtualią mašiną, kuri būtų pritaikyta naudojimui su operacine sistema.
+    \item Suteikti galimybę realizuoti operacinės sistemos tikslus naudojant tiek realią, tiek virtualią mašiną.
+    \item Sukurti metodą operacinei sistemai dinaminių resursų valdymui.
+    \item Užtikrinti, kad operacinė sistema galėtų veikti interaktyviai, leidžiant vartotojams paleisti programas ir bendrauti su jomis.
+    \item Realizuoti Turingo pilnosios sistemos principus.
+    \item Leisti programuotojams kurti ir iškviesti funkcijas naudojant rekursiją.
+\end{itemize}
+\subsection{Multiprograminės OS projektas}
+Multiprograminės OS projektas\textsuperscript{\ref{multi_os_ref}}
+\begin{itemize}
+    \item Pajėgi valdyti kelis procesus vienu metu, efektyviai paskirstant procesorių laiką.
+    \item Užtikrinti efektyvų atminties valdymą, įskaitant fragmentavimo mažinimą ir virtualios atminties palaikymą.
+    \item Sklandžiai paskirstyti ir valdyti įvairius resursus, įskaitant procesoriaus laiką, atmintį ir įvesties/išvesties įrenginius.
+    \item Sukurti mechanizmus dinamiškam resursų valdymui, priklausomai nuo poreikių ir prioriteto.
+    \item Robustiška failų sistema leis saugiai saugoti ir valdyti duomenis.
+    \item Užtikrinti interaktyvumą, leidžiant vartotojams paleisti programas ir bendrauti su jomis.
+    \item Sistema bus pagrįsta Turingo pilnosios sistemos principais.
+    \item Leisti programuotojams kurti ir iškviesti funkcijas, naudojant rekursiją.
+\end{itemize}
+
+
+\section{Reali mašina}\label{virt_real_os_ref}
+Reali mašina, arba kompiuteris, yra esminis įrankis, leidžiantis vykdyti įvairias operacijas. Kiekvienas procesas, kuris įvyksta šiame įrenginyje, susideda iš trijų būtinų elementų: programos, pradinių duomenų bei nustatymų, kurie leidžia šiai programai veikti.
+
+\subsection{Realios mašinos komponentai}
+Mūsų realioji mašina susideda iš septynių pagrindinių elementų:
+
+\begin{enumerate}
+    \item Pagrindinis skaičiavimo modulis CPU
+    \item Atmintis
+    \begin{itemize}
+        \item Supervisorinė atmintis
+        \item Vartotojo
+        \item Virtuali
+    \end{itemize}
+    \item Įvedimo/Išvedimo įrenginiai
+    \item Atminties konfigūratorius
+    \item Kanalų sistema
+    \item Išoriniai saugojimo įrenginiai
+
+\end{enumerate}
+
+\subsection{ Realios mašinos modelis}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/realios-modelis.png}
+    \caption{Realios mašinos modelis}
+    \label{fig:reali}
+\end{figure}
+
+\pagebreak
+\subsubsection{Realios mašinos centrinis procesorius}
+Mūsų CPU turi 12 pagrindinius registrus (žr. \ref{tab:cpu-registrai} lentelė). Diagramoje parodytas kiekvieno iš jų užimamos atminties kiekis (žr. \ref{fig:reali} pav.).
+\begin{table}[H]
+\centering
+\caption{CPU pagrindinių registrų apžvalga}
+\label{tab:cpu-registrai}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{Registras} & \textbf{Aprašymas} \\ \hline
+AR & Skirtas saugoti bendrą informaciją, su kuria šiuo metu dirbama. \\ \hline
+BR & Taip pat kaip AR, skirtas saugoti bendrą informaciją. \\ \hline
+PTR & Nurodo virtualios mašinos numerį. \\ \hline
+TI & Laikmatis, nurodantis, kiek laiko procesas veikia. Po 10 ciklų vyksta perėjimas prie kito proceso. \\ \hline
+TF & Teisinga arba neteisinga (sprendimo atsakymas). \\ \hline
+CS & Komandų skaitiklis, nurodo, kuri komanda šiuo metu vykdoma. Kiekvieną kartą, kai vykdoma nauja komanda, skaitiklis padidėja. \\ \hline
+ATM & Nurodo atminties ląstelę, su kuria šiuo metu dirbama. \\ \hline
+FLAG & Dirba su išoriniais įrenginiais (įvedimo, išvedimo, laikina atmintis). \\ \hline
+EXC & Pertraukimai. \\ \hline
+PI & Visos išimtys, susijusios su programos (vm) vykdymu. \\ \hline
+MODE & Procesoriaus režimas. \\ \hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Virtualios mašinos komandos}
+Atminties langeliai, užimantys keturis baitus, gali būti suprantami kaip komanda ir kaip duomenys – tai priklauso nuo paskutinio bito. Mikroprogramos, interpretuojančios virtualaus procesoriaus komandas bus vykdomos HLP.
+
+\subsubsection{Realios mašinos atmintis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/atmintis.png}
+    \caption{Atmintis}
+    \label{fig:atmintis-lentele}
+\end{figure}
+
+Mūsų tikroji atmintis yra padalinta į du blokus: supervizoriaus atmintį, kurioje saugoma visa operacinės sistemos darbui reikalinga informacija, ir vartotojo atmintį, kurioje saugomos visos virtualios mašinos. Atmintis padalinta į 4 baitų blokus, kiekvienas blokas sudarytas iš 16 eilučių. Kiekvienos 16 eilučių dalis sudaro vieną skyrių, o yra 16 skyrių. Turint vietos, reikalingos puslapių numeravimui, yra 4368 blokų po keturis baitus, neskaičiuojant dalies, kurią užima operacinė sistema.
+
+
+\subsubsection{Atminties konfigūratorius}
+
+Atminties konfigūratorius atsakingas už tai, kad tarnautų kaip tam tikra kliūtis arba barjeras tarp centrinio procesoriaus ir išorinės informacijos, suteikdamas papildomo saugumo ir veikimo stabilumo. Sistema dirba su šiuo moduliu standartiškai, kai veikia neautomatiniu būdu. Pagrindinė šio modulio užduotis – kaupti informaciją, kol procesorius galės ją apdoroti.
+
+\subsubsection{Kanalų sistema}
+Kanalų sistema buvo perkelta į atskirą struktūrą, siekiant parodyti, kad turime tam tikrus modulius, atsakingus už tai, kad perduodamoje informacijoje nebūtų konfliktų. Papildoma pastaba: visa informacija būtinai praeina per šį modulį. Kitos rodyklės, jungiančios procesorių su atminties konfigūratoriumi bei procesorių su atminties prižiūrėtoju, yra skirtos parodyti, kad procesorius valdo šiuos modulius, tačiau jis negauna informacijos tiesiogiai iš jų.
+
+\subsubsection{Taimerio mechanizmas}
+
+Registeris \textbf{TI} (laikmačio registras) yra naudojamas operacinėse sistemose, kad apribotų vieno proceso veikimo laiką centrinio procesoriaus resursų naudojimo atžvilgiu. Tai užkerta kelią tam, kad vienas procesas negalėtų monopolizuoti CPU laiko ir užtikrina, kad kiti procesai taip pat galėtų gauti procesoriaus laiko.
+
+Štai kaip \textbf{TI} gali veikti sistemoje:
+
+\begin{itemize}
+    \item Kai procesas pradeda vykdyti, \textbf{TI} registras nustatomas į tam tikrą pradinę reikšmę 16. Kiekvienas procesoriaus ciklas (arba kitas iš anksto apibrėžtas laiko vienetas) mažina šį registrą vienetu.
+    \item Kai \textbf{TI} pasiekia nulį, tai reiškia, kad proceso laikas baigėsi. Operacinė sistema tai atpažįsta kaip signalą, kad reikia perjungti kontekstą – sustabdyti dabartinį procesą ir perduoti CPU kontrolę kitam procesui, kuris laukia savo eilės.
+    \item Konteksto perjungimas gali apimti dabartinio proceso būsenos (įskaitant visus registro reikšmes) išsaugojimą, kad vėliau procesas galėtų būti tęsiamas nuo tos pačios vietos.
+    \item Naujai pradedamam procesui \textbf{TI} registras vėl nustatomas į pradinę reikšmę, ir ciklas tęsiasi.
+\end{itemize}
+
+
+\section{Virtuali mašina}
+
+Virtuali mašina (vm) sukuria simuliaciją, kurioje programos gali veikti taip, tarsi kiekviena iš jų turėtų savo asmeninę kompiuterio sistemą, nepaisant to, kad realybėje jos bendrai naudoja tas pačias fizinio kompiuterio išteklius. Kiekvieną virtuali mašina konkuruoja dėl realaus procesoriaus laiko ir programoms veikia izoliuotai viena nuo kitos, taip užtikrinant didesnį saugumą, lankstumą ir resursų naudojimo efektyvumą. 
+
+\subsection{Virtualios mašinos komponentai}
+Virtualios mašinos struktūra yra daug paprastesnė, palyginti su realiąja. Ji susideda iš keturių dalių, iš kurių dvi gali būti sujungtos.
+
+\begin{enumerate}
+    \item Virtualus procesorius
+    \item Virtualus atmintis
+    \item Įvedimo/Išvedimo sistema
+\end{enumerate}
+
+\subsection{Virtualios mašinos modelis}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/virtualios-modelis.png}
+    \caption{Virtualios mašinos modelis}
+    \label{fig:virtuali}
+\end{figure}
+
+\pagebreak
+
+\subsubsection{Virtualios mašinos procesorius}
+Pradėkime nuo širdies, tiksliau, procesoriaus. Čia yra į registrai: \textbf{AR}, \textbf{BR} registrai bei \textbf{ATM}, \textbf{TF}, \textbf{PTR}. Jie atlieka tą patį vaidmenį kaip ir anksčiau (žr. \ref{tab:cpu-registrai} lentelė). Tokios kaip sudėjimas, atėmimas, palyginimas, bus atliekamos tarp dviejų registrų \textbf{AR} ir \textbf{BR}.
+
+\subsubsection{Virtualios mašinos atmintis}
+Kiekvienai virtualiai mašinai skiriame šešiolika eilučių po 16 blokų. Primenu, kad blokas susideda iš keturių baitų
+
+Peršokimo operacijai naudojama informacija yra saugoma \textbf{PTR} registeryje, o \textbf{MODE} registras nurodo, ar operacija yra leidžiama, ir ši operacija nereikalauja jokių papildomų operatorių. \textbf{PTR} registras atsako už konkrečios atminties ląstelės nustatymą, kuri turi būti pasiekiama, o \textbf{MODE} registras nurodo, ar prieiga prie šios ląstelės yra leidžiama.
+
+\textbf{FLAG} registras yra skirtas dirbti su sistemos vidine logika, pvz., nustatyti lyginimo operacijų rezultatus arba signalizuoti apie perpildymą atliekant aritmetines operacijas. Tuo tarpu \textbf{EX} registras yra susijęs su išoriniais įrenginiais, nurodydamas, pavyzdžiui, kada informacija gali būti įkelta į kompiuterį, CPU yra pasirengęs vykdyti kitą užduotį, arba signalizuojant apie gedimus.
+
+Svarbu pabrėžti, kad \textbf{FLAG} registras yra saugomas virtualioje atmintyje, skirtingai nei \textbf{EX} registras, kas padidina sistemos saugumą.
+
+
+\subsubsection{Komandų sistema}
+\begin{table}[H]
+    \centering
+    \caption{Virtualios mašinos komandų sistemos lentelė}
+    \label{tab:vm-commands}
+    \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Komanda & Argumentų perdavimas & Rezultatas \\
+        \midrule
+        \multicolumn{3}{c}{\textbf{Aritmetinės Operacijos}} \\
+        \midrule
+        ADD & AR, BR & AR \\
+        SUB & AR, BR & AR \\
+        MUL & AR, BR & AR \\
+        DIV & AR, BR & AR, BR (liekana) \\
+        NEG & AR & AR \\
+        \midrule
+        \multicolumn{3}{c}{\textbf{Logikos Operacijos}} \\
+        \midrule
+        AND & AR, BR & AR \\
+        OR  & AR, BR & AR \\
+        NOT & AR & AR \\
+        \midrule
+        \multicolumn{3}{c}{\textbf{Palyginimo Operacija}} \\
+        \midrule
+        CMP & AR, BR & TF: 0 AR < BR, 1 AR > BR, 2 AR = BR \\
+        \midrule
+        \multicolumn{3}{c}{\textbf{Duomenų Užkrovimas ir Saugojimas}} \\
+        \midrule
+        LD & adresas & Įkrauna duomenis iš nurodyto adreso į AR registą \\
+        ST & ATM & Saugo duomenis iš AR registro į nurodytą adresą \\
+        MOVE & \(x_1\), \(x_2\) (registrai arba atminties adresai) & Užnulina \(x_1\), perkelia \(x_2\) į \(x_1\) \\
+        VAL & \(x_1\) - adresas, \(x_2\) - reikšmė & Užnulina \(x_1\), perkelia \(x_2\) į \(x_1\) \\
+        \midrule
+        \multicolumn{3}{c}{\textbf{Valdymo Operacijos}} \\
+        \midrule
+        JM & adresas & Perkelia adresą į ATM \\
+        JL & adresas & Perkelia adresą į ATM \\
+        JG & adresas & Perkelia adresą į ATM \\
+        JMR & adresas & Perkelia adresą į ATM \\
+        JLR & adresas & Perkelia adresą į ATM \\
+        JGR & adresas & Perkelia adresą į ATM \\
+        HALT & - & EXC \\
+        CHAR & kanalas paruoštas & EXC \\
+        MEMR & atmintis paruošta & EXC \\
+        PROR & programa paruošta & EXC \\
+        \midrule
+        \multicolumn{3}{c}{\textbf{Įvedimo/Išvedimo Operacijos}} \\
+        \midrule
+        PRINT & adresas & EXC \\
+      
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Puslapiavimo mechanizmas}
+Šiame skyriuje aptariamas virtualios atminties adresų konvertavimas į realius adresus naudojant puslapiavimo metodą. Mūsų atminties valdymo schema rezervuoja pirmąsias 256 atminties ląsteles puslapių lentelės duomenims. Virtuali mašina naudoja atminties ląsteles nuo 256 iki 272, o reali atmintis prasideda nuo 273 iki 4368 ląstelės.
+
+Adreso konvertavimo procesą galima aprašyti šiais žingsniais:
+
+\begin{enumerate}
+    \item \textbf{Puslapių lentelės indeksas} skaičiuojamas pagal formulę: 
+    \[\text{Puslapių lentelės indeksas} = (PTR \times 16) + (\text{Adresas} / 16),\] 
+    kur \(PTR\) yra puslapių lentelės registras, nurodantis į puslapių lentelę atmintyje, ir \(\text{Adresas}\) yra virtualus adresas.
+
+    \item \textbf{Realus Adresas} apskaičiuojamas pagal formulę: 
+    \[\text{Realus Adresas} = (\text{Puslapio numeris} \times 16) + (\text{Adresas} \mod 16),\] 
+    kur:
+    \begin{itemize}
+        \item \textbf{Puslapio numeris} gaunamas iš puslapių lentelės naudojant anksčiau apskaičiuotą indeksą.
+        \item \(\text{Adresas} \mod 16\) nurodo baito numerį puslapyje.
+    \end{itemize}
+\end{enumerate}
+
+
+\subsection{Virtualios mašinos kūrimo ir veiklos scenarijus}
+\begin{enumerate}
+    \item Pradėta kurti virtuali mašina.
+    \item Virtuali mašina reikalauja 16 takelių atminties savo reikmėms.
+    \item Yra išskiriama 16 takelių virtualiai mašinai.
+    \item Yra išskiriamas 1 takelis virtualios mašinos puslapių lentelei.
+    \item Puslapių lentelė (t.y. tas takelis) yra užpildomas išskirtų 16 takelių realiais adresais.
+    \item Virtualios mašinos virtualaus registro PTR reikšmei priskiriamas puslapių lentelės takelio realus adresas.
+    \item Virtuali mašina baigiama kurti.
+    \item Virtuali mašina gauna procesorių.
+    \item Virtualiai mašinai prireikė paversti virtualų adresą 128 (t.y. 8 takelis, parinkta atsitiktinai) realiu.
+    \item Virtuali mašina iš puslapių lentelės nuskaito 5 žodį. Tai ir yra realus adresas.
+    \item Taip toliau
+\end{enumerate}
+
+\subsection{Pertraukimų mechanizmas}
+Veikiant virtualioms mašinoms, tokiu atveju gali kilti tam tikrų problemų. Atėjus laikui, operacinės sistemai veikiant, iškviečiami pertraukimai. Ji nuskaito duomenis iš registrų ir, priklausomai nuo jų turinio, iškviečia vieną iš integruotų programų, kurios yra operacinės sistemos dalis. Pertraukimai gali kilti šiais būdais:
+
+\begin{itemize}
+\item \textbf{PI Register:}
+\begin{itemize}
+\item Netinkama atmintis (Memory Fault)
+\item Atminties persipildymas (Memory Overflow)
+\end{itemize}
+\item \textbf{FLAG Register:}
+\begin{itemize}
+\item Reikšmės už ribų (Value Out of Range)
+\item Dalijimosi iš nulio klaida (Division by Zero Error)
+\end{itemize}
+\item \textbf{EXC Register:}
+\begin{itemize}
+\item Neįprastų instrukcijų kodas (Illegal Instruction)
+\end{itemize}
+\end{itemize}
+
+\subsection{Bendravimo su įvedimo/išvedimo įrenginiais mechanizmas}
+Ryšys su įvesties ir išvesties įrenginiais vyksta tik per operacinę sistemą; tai reiškia, kad virtualios mašinos neturi tiesioginės prieigos prie išvesties įrenginių ne per operacinę sistemą. Komunikacija tarp CPU ir išorinių įrenginių vykdoma per \textbf{EXC} registrą, o informacija gaunama naudojant standartinius kanalus. Pirma, informacija patenka į \textbf{supervizorinę atmintį} ir lieka ten, kol procesorius gali ją priimti ar išvesties įrenginys yra pasiruošęs ją apdoroti. Be to, informacija perduodama per kanalų sistemą, kuri užkerta kelią informacijos praradimui perdavimo metu ir apsaugo nuo duomenų maišymosi, kai šie gaunami iš skirtingų šaltinių. Kai informacija patenka tiesiai į procesorių, jis nustato, kur ją įrašyti, ir tada informacijos įkėlimo operacija atliekama naudojant \textbf{PTR} registrą.
+
+\pagebreak
+\subsection{Virtualios mašinos programos pavyzdys}
+
+Šiame skyriuje pateikiamas virtualios mašinos programos kodas, kuris atlieka paprastą aritmetinę operaciją: dviejų skaičių sumavimą. Programa naudoja anksčiau aprašytas komandas (žr. \ref{tab:vm-commands} lentelė).
+
+\begin{minted}{tasm}
+DATA_SEGMENT
+VAL 3    ; Pirmas operandas
+VAL 5    ; Antras operandas
+result VAL 0  ; Rezultato kintamasis
+
+CODE_SEGMENT
+LD var1       ; Užkrauna reikšmę į AR registrą
+MOVE BR, AR   ; Užkrauna reikšmę iš AR į BR registrą
+LD var2       ; Užkrauna reikšmę į AR registrą
+ADD           ; Prideda BR prie AR registro turinio
+PT result     ; Saugo gautą sumą viduj AR į 'result' kintamąjį
+PRNTC result  ; Spausdina gautą rezultatą
+HALT          ; Sustabdo programos vykdymą
+\end{minted}
+
+
+\section{Multiprograminė operacinė sistema}\label{multi_os_ref}
+
+\subsection{Procesas}
+Procesas – tai vykdoma programa, kartu su esamomis registrų reikšmėmis ir savo atmintimi. Kiekvienas procesas turi savo virtualų procesorių. Nors skirtumas tarp programos ir proceso nėra didelis, bet jis svarbus. Procesas – tai kokioje nors veiklumo stadijoje esanti programa. O tuo tarpu programa – tik tam tikras baitų rinkinys. Veiklumo stadiją apibūdina proceso aprašas – deskriptorius. Apraše ir yra laikomi visi procesui reikalingi parametrai, tokie kaip registrų reikšmės.
+
+\begin{table}[H]
+    \centering
+    \caption{Procesų sąrašas}
+    \label{tab:process-list}
+    \begin{tabular}{|l|p{10cm}|}
+        \hline
+        \textbf{Procesas} & \textbf{Aprašymas} \\
+        \hline
+        \textbf{start\_stop}\textsuperscript{\ref{start_stop_ref}} & Paleidžia ir stabdo operacinę sistemą. \\
+        \hline
+        \textbf{main\_proc}\textsuperscript{\ref{main_proc_ref}} & Valdo pagrindinius procesus. \\
+        \hline
+        \textbf{job\_governor}\textsuperscript{\ref{job_governor_ref}} & Valdo ir kūrią virtualias mašinas. \\
+        \hline
+        \textbf{interrupt}\textsuperscript{\ref{interrupt_ref}} & Atlieka veiksmus susijusius su pertraukimu sistemoje. \\
+        \hline
+        \textbf{environment\_interaction}\textsuperscript{\ref{env_interaction_ref}} & Sąveika su aplinka ir užtikrina išvesties/išvesties operacijas. \\
+        \hline
+        \textbf{jcl}\textsuperscript{\ref{jcl_ref}} & Valdo JCL ir užtikrina virtualių mašinų veikimą. \\
+        \hline
+        \textbf{vm}\textsuperscript{\ref{vm_ref}} & Atlieka veiksmus virtualioje mašinoje. \\
+        \hline
+        \textbf{get\_put\_data}\textsuperscript{\ref{get_put_data_ref}} & Atlieka duomenų įkėlimą ir iškėlimą. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Procesų būsenos}
+Procesas gali gauti procesorių tik tada, jei jam netrūksta jokio kito resurso. Procesas gavęs procesorių tampa vykdomu. Procesorius iš proceso gali būti atimtas įvykus pertraukimui sistemoje arba jei procesui prireikia kokio nors resurso. Procesorius iš proceso gali būti atimtas dar ir dėl to, kad procesas procesorių turejo ilgą laiko tarpą. Procesų būsenos:
+\begin{itemize}
+    \item Vykdomas – turi procesorių
+    \item Blokuotas – prašo resurso (išskyrus procesoriaus)
+    \item Pasiruošęs – turi visus reikalingus resursus ir prašo procesoriaus
+    \item Sustabdytas – negali tęsti darbo dėl kilusio pertraukimo
+\end{itemize}
+Procesorius yra ypatingas resursas todėl, kad jis yra reikalingas visiems procesams ir be jo nė vienas procesas  netaps vykdomu. Tik vykdomas procesas gali atlikti savo darbą. Procesų būsenų kitimo diagrama:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{images/process.png}
+    \caption{Procesų būsenų kitimo diagrama}
+    \label{fig:enter-label}
+\end{figure}
+Diagramoje matome 5 perėjimus. Trumpai aptarsime kiekvieną:
+\begin{enumerate}
+    \item Procesas yra vykdomas, kol jis prašo resurso ir tampa blokuotas.
+    \item Blokuotas procesas tampa pasiruošusiu, kai reikiamas resursas yra paskiriamas.
+    \item Pasiruošę procesai varžosi dėl procesoriaus. Kai kuris procesas gavęs procesorių, tampa vykdomu.
+    \item Vykdomas procesas vėl tampa pasiruošusiu po to, kai iš jo buvo pašalintas procesorius dėl įvairių priežasčių, išskyrus resurso trūkumą.
+    \item Vykdomas procesas gali būti sustabdytas, jei įvyksta tam tikras pertraukimas, pavyzdžiui, vartotojo programos komanda viršija savo atminties ribas. Kaip matome iš diagramos, sustabdyto proceso būsenos daugiau pakeisti nebegalima.
+\end{enumerate}
+\pagebreak
+\subsection{Planuotojas}
+Planuotojo užduotis – skirstyti procesorių. Atimti iš vienų procesų ir duoti kitiems, jo manymu, labiausiai vertiems procesoriaus. Planuotojo tikslai:
+
+\begin{itemize}
+    \item Užtikrinti, kad kiekvienas procesas gautų procesorių reikiamą laiko tarpą
+    \item Maksimaliai užimti procesorių
+    \item Iki minimumo sumažinti atsakymo laiką vartotojams.
+\end{itemize}
+
+Vienas iš planuotojo algoritmų yra prioritetais pagrįstas modelis. Kiekvienam procesui suteikiamas prioritetas iš sutarto intervalo. Procesas, turintis didesnį prioritetą vykdomas pirmiau, nei mažesnį prioritetą turintis procesas.
+
+Planuotojas kviečiamas, kai norima procesorių perduoti kitam procesui. Reikia pabrėžti, kad procesas yra einamasis (vykdomas) iki kol perduodamas valdymas.
+
+Planuotojo žingsniai:
+\begin{enumerate}
+    \item Einamojo proceso būsenos tikrinimas. Jei jis nėra blokuotas, įtraukiamas į pasiruošusių procesų sąrašą.
+    \item Toliau tikrinama, ar yra pasiruošusių procesų. Jei pasiruošusių procesų sąrašas netuščias, imamas pirmas sąraše procesas.
+    \item Tada perduodamas valdymas. Proceso apraše laikoma virtualaus procesoriaus būsena priskiriama realiam procesoriui, išsaugoma einamojo proceso aplinka, užkraunama pasirinktojo proceso aplinka. Naujasis procesas pažymimas kaip einamasis.
+\end{enumerate}
+
+\subsection{Procesų primityvai}
+Procesų primityvų paskirtis – pateikti vieningą sąsają dirbti su procesais. Išskirkime juos:
+\begin{itemize}
+    \item Kurti procesą – sukuriamas bei padedamas į pasiruošusių procesų eilę proceso deskriptorius, skiriamas atminties resursas ir įkeliamos programos instrukcijos į atmintį.
+    \item Naikinti procesą – pašalinamas atminties resursas ir proceso deskriptorius iš visų sąrašų.
+    \item Blokuoti procesą – pakeičiama proceso būsena į blokuotą.
+    \item Aktyvuoti procesą – pakeičiama proceso būsena į vykdomas.
+\end{itemize}
+\pagebreak
+\subsection{Resursai}
+
+Resursas yra tai, dėl ko varžosi procesai. Dėl resursų trūkumo procesai blokuojasi, o gavę reikiamą resursą procesai tampa pasiruošusiais. Resursų sąrašas:
+
+\begin{itemize}
+    \item Atmintis
+    \item Procesorius
+    \item Įvedimo srautas
+    \item Išvedimo srautas
+\end{itemize}
+
+Atmintis skiriama proceso kūrimo metu. Procesoriaus resursą skirsto planuotojas. O įvedimo srauto resursą skirsto resursų paskirstytojas. Kiekvienas resursas turi jo laukiančių procesų sąrašą (išskyrus atmintį). Kai prašomas resursas yra suteikiamas, proceso aprašas yra padedamas į pasiruošusių procesų eilės pradžią. Resursų paskirstytojo darbo pabaigoje iškviečiamas planuotojas.
+
+\subsection{Resursų primityvai}
+\begin{itemize}
+    \item Kurti resursą: sukuria naują resursą su unikaliu vidiniu vardu ir prideda jį prie resursų sąrašų.
+    \item Naikinti resursą: pašalina resursą iš sąrašų ir atlaisvina procesus, laukiančius šio resurso.
+    \item Prašyti resurso: užblokuoja procesą ir prideda jį prie laukiančių procesų sąrašo.
+    \item Atlaisvinti resursą: prideda resurso elementą prie sąrašo, kad jis būtų prieinamas kitiems procesams.
+\end{itemize}
+\pagebreak
+\subsection{Resurso paskirstytojas}
+Resursų paskirstytojas skirsto resursus procesams, kaip ir planuotojas skirsto procesorius. Jis aptarnauja procesus, kurie prašo ar atlaisvina resursus. Paskirstytojo algoritmas gali būti sudėtingas, įskaitant galimybę atiduoti resursą konkrečiam procesui arba prašyti kelių resurso elementų.
+
+Paskirstytojas peržvelgia laukiančių procesų sąrašą ir, aptarnaudamas procesą, pažymi jį pasiruošusiu. Pabaigoje, paskirstytojas kviečia planuotoją.
+
+\subsection{Lentelė}
+\begin{table}[htbp]
+\centering
+\begin{tabular}{llll}
+\toprule
+name & data & from & to \\
+\midrule
+Work\_end & - & main\_proc & res\_pask \\
+Work\_end & - & res\_pask & start\_stop \\
+Work\_end\_U & “off” & environment\_interaction & res\_pask \\
+Work\_end\_U & “off” & res\_pask & main\_proc \\
+Work\_end\_U & “add” & environment\_interaction & res\_pask \\
+Work\_end\_U & “add” & res\_pask & main\_proc \\
+Work\_end\_U & “start” & environment\_interaction & res\_pask \\
+Work\_end\_U & “start” & res\_pask & main\_proc \\
+Stop & - & planoutojas & any proces \\
+Continue\_work & - & planoutojas & any proces \\
+End\_of\_process & name & any proces & planoutojas \\
+Start\_new\_process & name & any proces & planoutojas \\
+Output & data & VM, main\_proc,EXE & environment\_interaction \\
+Input & data & environment\_interaction & VM, main\_proc, interrupt \\
+Input\_I & - & environment & environment\_interaction \\
+Add\_VM & - & main\_proc & job\_governor \\
+New\_VM\_to\_list & - & job\_governor & jcl \\
+ERROR & exe & any proces & interrup, planoutojas \\
+All\_done & - & interrupt & res\_pask, planoutojas \\
+Run\_complete & - & get\_put\_data & job\_governor \\
+\bottomrule
+\end{tabular}
+\caption{Paskirstytojo veiksmai}
+\label{tab:paskirstytojo_veiksmai}
+\end{table}
+
+\pagebreak
+\subsection{Procesai}
+\subsubsection{start\_stop}\label{start_stop_ref}
+Proceso \textit{start\_stop} tikslas yra paleisti ir sustabdyti operacinę sistemą. Šis procesas yra pradinis ir vykdomas pirmiausia. Jo užduotis apima reikiamų duomenų įkėlimą į atitinkamas vietas, kitų procesų pasiruošimą darbui, pradinės registro būsenos patikrinimą ir įrenginio veikimo patikrinimą.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/start_stop.png}
+    \caption{start\_stop\ Procesas}
+    \label{fig:enter-label}
+\end{figure}
+\pagebreak
+\subsubsection{main\_proc}\label{main_proc_ref}
+
+\textit{main\_proc} yra pagrindinis valdymo centras, kuris gali paleisti ir sustabdyti pagrindinius procesus.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/main_proc.png}
+    \caption{main\_proc Procesas}
+    \label{fig:enter-label}
+\end{figure}
+
+\pagebreak
+\subsubsection{job\_governor}\label{job_governor_ref}
+\textit{job\_governor} proceso funkcija yra valdyti, kurti ir sunaikinti virtualiąsias mašinas bei suteikti pagalbą joms vykdyti jų darbą. Šios pagalbos veiksmai yra vykdomi tais atvejais, kai virtuali mašina, veikianti procesoriaus vartotojo režime, negali savarankiškai atlikti tam tikrų veiksmų. Kiekvienas \textit{job\_governor} procesas yra skirtas aptarnauti vieną virtualiąją mašiną.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{images/job_governor.png}
+    \caption{job\_governor Procesas}
+    \label{fig:enter-label}
+\end{figure}
+\pagebreak
+\subsubsection{interrupt}\label{interrupt_ref}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/interrupt.png}
+    \caption{interrupt Procesas}
+    \label{fig:enter-label}
+\end{figure}
+
+\pagebreak
+\subsubsection{environment\_interaction}\label{env_interaction_ref}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/environment_interaction.png}
+    \caption{environment\_interaction Procesas}
+    \label{fig:enter-label}
+\end{figure}
+
+\pagebreak
+\subsubsection{jcl}\label{jcl_ref}
+
+\textit{jcl} paleidžia paruoštą virtualiąją mašiną ir užtikrina jų lygiagretų veikimą.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/jcl.png}
+    \caption{jcl Procesas}
+    \label{fig:enter-label}
+\end{figure}
+
+\pagebreak
+\subsubsection{vm}\label{vm_ref}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/vm.png}
+    \caption{vm Procesas}
+    \label{fig:enter-label}
+\end{figure}
+\pagebreak
+
+\pagebreak
+\subsubsection{get\_put\_data}\label{get_put_data_ref}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{images/get_put_data.png}
+    \caption{get\_put\_data Procesas}
+    \label{fig:enter-label}
+\end{figure}
+
+\printbibliography
+
+\end{document}
