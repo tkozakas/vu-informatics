@@ -1,0 +1,115 @@
+\usepackage{microtype}
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	top=1.8cm,
+	right=1.8cm,
+	bottom=1.8cm,
+	left=2.8cm,
+	footskip=20pt
+}
+\usepackage{setspace}
+\setstretch{1.2}
+
+\usepackage{amsmath}
+
+\usepackage{fontspec}
+\usepackage[lithuanian]{babel}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Courier New}
+
+\usepackage{placeins}
+
+\usepackage{multirow}
+
+\usepackage{threeparttable}
+
+\usepackage[hidelinks]{hyperref}
+
+\usepackage{subcaption}
+
+\usepackage{array}
+
+\usepackage{amsmath, amssymb}
+
+\usepackage{etoolbox}
+\newcommand{\entries}{}
+\newcommand{\addentry}[2]{\listadd{\entrylist}{Atliko: #1\\[0.5cm]}}
+\newcommand{\processentry}[1]{#1}
+\newcommand{\printentries}{
+	\begin{tabular}{@{}l@{}}
+		\forlistloop{\processentry}{\entrylist}
+		Vertino: \lecturer
+	\end{tabular}
+}
+
+\usepackage[style=ieee,backend=biber]{biblatex}
+\addbibresource{bibliography.bib}
+
+\usepackage{graphicx}
+\graphicspath{{./images/}}
+\usepackage{float}
+\usepackage{caption}
+
+\usepackage{chngcntr}
+\counterwithin{figure}{section}
+\captionsetup[figure]{labelfont=default,labelsep=space}
+
+\usepackage{booktabs}
+\counterwithin{table}{section}
+\captionsetup[table]{labelfont=default,labelsep=period}
+
+
+\newcommand{\printtitlepage}{
+	\begin{titlepage}
+		\sffamily % font like template but looks atrocious
+		\begin{center}
+			\includegraphics[width=2.5cm]{template/mif-logo}
+			\vspace{0.5cm}
+
+			VILNIAUS UNIVERSITETAS\\
+			MATEMATIKOS IR INFORMATIKOS FAKULTETAS\\
+			\mbox{}\\
+			\vspace{3cm}
+			\vfill
+
+			{\large\textbf{\projectTitle}}
+			\vspace{0.5cm}
+
+			\projectType
+			\vfill
+
+			\hfill
+			{\small\printentries}
+			\vfill
+
+			{\small
+				Vilnius\\
+				\projectYear}
+		\end{center}
+	\end{titlepage}
+}
+
+\RedeclareSectionCommand[
+	afterskip=12pt,
+	font=\fontsize{14pt}{17pt}\selectfont\bfseries
+]{section}
+
+\RedeclareSectionCommand[
+	beforeskip=12pt,
+	afterskip=6pt,
+	font=\fontsize{14pt}{17pt}\selectfont\bfseries
+]{subsection}
+
+\RedeclareSectionCommand[
+	beforeskip=12pt,
+	afterskip=6pt,
+	font=\fontsize{12pt}{14.5pt}\selectfont\bfseries
+]{subsubsection}
+
+\let\oldsection\section
+\renewcommand{\section}{\clearpage\oldsection}
+
+

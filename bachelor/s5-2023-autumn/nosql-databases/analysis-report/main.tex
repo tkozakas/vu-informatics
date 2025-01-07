@@ -1,0 +1,346 @@
+\documentclass[12pt,numbers=enddot]{scrartcl}
+
+\input{template/preamble.tex}
+
+\usepackage[newfloat]{minted}
+\usemintedstyle{pastie}
+
+\captionsetup[listing]{labelfont=default,labelsep=space}
+\SetupFloatingEnvironment{listing}{name=Kodas}
+
+\usepackage{csquotes}
+\DeclareQuoteAlias{german}{lithuanian}
+
+\def\projectTitle{Skelbimų Portalas}
+\def\projectType{Situacijos analizė}
+\addentry{Tomas Kozakas}{}
+\def\lecturer{Lekt. Giedrius Graževičius}
+\def\projectYear{2023}
+
+\begin{document}
+
+\printtitlepage
+\tableofcontents
+
+\section{Užduoties aprašymas}
+\subsection{Užduoties tikslas}
+Išanalizuoti, įvertinti tinkamą skelbimų portalui tinkamiausią techninį sprendimą.
+\subsection{Uždaviniai}
+\begin{enumerate}
+    \item Įvertinti reikalavimus, parinkti tinkamą duomenų bazę (ar kelias)
+    \item Pasirenkant duomenų baze įvertinti kelių žinomų duomenų bazių (ar jų kombinacijų) tinkamumą:
+    \begin{enumerate}
+    \item Įvertinti užklausų kalbos galimybes
+    \item Įvertinti plečiamumą
+    \item Įvertinti saugojimo formatų įtaką
+    \end{enumerate}
+    \item Pateikti pasirinktos duomenų bazės fizinį duomenų modelį: laukus, tipus, raktus (ir jų tipus Cassandra atveju), particijų raktus, indeksus
+    \item Pateikti duomenų bazės sukūrimo, bei tipinių užklausų sakinius
+\end{enumerate}
+
+
+\section{Aprašymas}
+\subsection{Skelbimų portalo aprašymas}
+Skelbimų portale registruoti vartotojai gali palikti skelbimus, bei palikti komentarus po jais.
+Skelbimai gali priklausyti kategorijoms. Pagal kategorijas, skelbimai gali turėti skirtingus atributus. Pavyzdžiui: automobilių kategorijoje automobiliai turi variklio galią, VIN numerį, ridą; kompiuterių kategorijoje kompiuteriai turi procesoriaus tipą, operatyvinės atminties kiekį, vaizdo plokštės tipą ir pan. Skelbimų portalo administratoriai gali kurti naujas kategorijas ir nurodyti kokias savybes skelbimas toje kategorijoje gali turėti.
+\subsection{Reikalavimai}
+\begin{enumerate}
+    \item Kiekvienas registruotas vartotojas portale turi savo profilį, kuris apima:
+    \begin{itemize}
+        \item Vardą.
+        \item Pavardę.
+        \item Registracijos datą.
+        \item Telefono numerį.
+    \end{itemize}
+    \item Vartotojas paskelbdamas skelbimą turi pateikti šią informaciją:
+    \begin{itemize}
+        \item Skelbimo pavadinimą.
+        \item Aprašymą.
+        \item Galiojimo trukmę dienomis.
+        \item Kategoriją.
+        \item Papildomas savybes, priklausančias nuo pasirinktos kategorijos.
+    \end{itemize}
+    \item Vartotojai gali užduoti klausimus palikdami komentarą po skelbimu. Komentarai rodomi surikiuoti nuo naujausio iki seniausio.
+    \item Vartotojai gali matyti:
+    \begin{itemize}  
+        \item Naujausius 10 skelbimų sistemoje
+        \item Konkretaus vartotojo 10 naujausių skelbimų
+        \item Visą konkretaus vartotojo parašytų skelbimų skaičių
+        \item Galiojančius skelbimus tam tikroje kategorijoje (surikiuotus nuo naujausio iki seniausio)
+    \end{itemize}   
+    \item Portalas saugos ir pasibaigusio galiojimo skelbimus, taigi duomenys iš lėto augs.
+\end{enumerate}
+
+\section{Duomenų bazių palyginimas}
+\subsection{Užklausų kalbos galimybes}
+\begin{enumerate}
+    \item PostgreSQL - naudoja SQL, kuri yra naudojama reliacinėms duomenų bazėms valdyti. SQL turi tokios komandas kaip SELECT, INSERT, UPDATE ir DELETE, tai pat palaiko daug funkcijų, tokias kaip \textit{subqueries}, \textit{procedures} ir t.t.
+
+    \item Cassandra - naudoja CQL, kuri saugo duomenis lentelėse. CQL užklausų kalbos sintaksė panaši į SQL sintaksę ir palaiko daug SQL komandų. Tačiau nera \textit{joins}, \textit{procedures} ir t.t
+    
+    \item Neo4j - naudoja Cypher užklausų kalba, leidžianti gauti duomenis iš grafo. Cypher naudoja ASCII tipo sintaksę, kur \textit{(nodes)-[:ARE\_CONNECTED\_TO]->(otherNodes)}, kur sklaustai naudojami mazgams ir rodyklės naudojami santykiams. 
+\end{enumerate}
+
+\subsection{Plečiamumas}
+\begin{enumerate}
+    \item PostgreSQL - orientuota į \textit{vertikalaus} mastelio didinimą, PostgreSQL geriausiai tinka sistemoms, kur prioritetas yra duomenų \textit{nuoseklumas} ir \textit{patikimumas}. \textit{Horizontalus} plečiamumas nėra jos stiprioji pusė. \cite{knowi}
+
+    \item Cassandra - duomenų bazė išsiskiria savo gebėjimu lengvai plėstis \textit{horizontaliai}. Nauduoja decentralizuota architektūra, kuri leidžia tvarkyti didelius duomenų kiekius, paskirstytus per daugybę serverių. Cassandra yra \textit{Data-Center aware}, užtikrinanti \textit{eventual consistency}, ir puikiai tinka sistemoms, kur reikalingas didelis prieinamumas ir lankstumas įtraukiant naujus serverius. \cite{cassandra}
+    
+    \item Neo4j - skalauja tiek vertikaliai, tiek horizontaliai nors ji nepasižymi tokia pačia \textit{horizontalaus} mastelio didinimo galimybe kaip Cassandra. \cite{neo4jscale}
+\end{enumerate}
+
+\subsection{Saugojimo formatai}
+\begin{enumerate}
+    \item PostgreSQL - naudoja ACID principus užtikrinančius transakcijų saugumą ir patikimumą. Saugo duomenis lentelėse, kurios remiasi griežta schema. PostgreSQL naudoja sudėtinga, tačiau gerai subalansuota medžio tipo struktūra - B+-medis, kuri leidžia efektyviai atlikti ir skaitymo, ir rašymo operacijas \cite{postgresql}.
+
+    \item Cassandra - saugo duomenis lentelių pavidalu, bet be griežtų schemų. Modelis yra orientuotas į efektyvų duomenų paskirstymą ir skalavimą skirtinguose duomenų centruose. Cassandra naudoja LSM-medį, kuris pasižymi dideliam rašymo greičiu. \cite{datastax}
+    
+    \item Neo4j - Saugo duomenis grafinės struktūros pavidalu, naudodama viršūnes ir briaunas. \cite{neo4j}
+\end{enumerate}
+
+\newpage
+\subsection{Duomenų bazės parinkimas}
+
+Skelbimų portalai dažnai turi daugybę informacijos, komentarų ir kitų su skelbimais susijusių duomenų. \textit{Cassandra}, kaip stulpelinė duomenų bazė, yra itin veiksminga tvarkant didelius duomenų kiekius, užtikrinant greitą duomenų įrašymą ir skaitymą. Be to, \textit{Cassandra} lengvai skalaujama horizontaliai, užtikrindama galimybę lengvai augti ir prisitaikyti prie didėjančių duomenų apimčių.
+
+Lyginant su \textit{PostgreSQL} kuri yra pranašesnė sudėtingų užklausų ir sandorių nuoseklumo atžvilgiu, jos vertikalus ir horizontalus plečiamumas yra sudėtingesnis ir nėra toks efektyvūs kaip \textit{Cassandra} atveju. \textit{Cassandra} išsiskiria savo horizontalaus mastelio didinimo galimybėmis, kas gerai tiktų skelbimų portaluose. Todėl, vertinant augančio skelbimų portalo poreikius, \textit{Cassandra} pasižymi reikiamomis savybėmis kurie yra būtini tokiems projektams.
+
+\section{Duomenų bazė}
+\subsection{Duomenų bazės fizinis duomenų modelis}
+Pateiktame duomenų modelyje, kuris yra iliustruotas apačioje (žr. \ref{fig:physical-data-model} pav.) <<PK>> yra naudojamas tam, kad pažymėti pirminį raktą, <<CK>> pažymėti klasterizavimo raktus ir <<Asc/Desc>> nurodo rikiavimą. Lentelė \textit{listings\_by\_user} skirta efektyviai filtruoti skelbimus pagal konkretų vartotoją. Pirminis raktas čia yra sudarytas iš \textit{user\_id} (particijos raktas) ir \textit{created\_at} (klasterizavimo raktas), o taip pat yra \textit{listing\_id} kaip antrinis klasterizavimo raktas. Dėl klasterizavimo rakto \textit{created\_at} su nurodytu rikiavimu <<Desc>>, skelbimai bus automatiškai surikiuoti nuo naujausių iki seniausių, leidžiant greitai rasti paskutinius vartotojo skelbimus. Lentelėje \textit{newest\_listings} taipat yra skelbimų rikiavimas naudojant grupavimo raktą, o \textit{date\_bucket} yra tekstas, kuris reiškia konkrečia dieną arba savaite, kuris padėda grupuoti skelbimus pagal laiko periodus, tam, kad efektyviai paskirstyti duomenis ir, kad skelbimų kiekis vienoje particijoje nebūtų per didelis. Lentelė \textit{listings\_by\_category} panaši į \textit{listings\_by\_category}, ji leidžia efektyviai filtruoti skelbimus pagal kategoriją. Tačiau čia \textit{category\_id} ir \textit{date\_bucket} yra particijos raktai. \textit{created\_at} ir \textit{listing\_id} veikia kaip klasterizavimo raktai su nurodytu rikiavimu <<Desc>>, o \textit{is\_valid} atskira galiojančius ir negaliojančius skelbimus. Tai reiškia, kad galima greitai gauti naujausius skelbimus kiekvienoje kategorijoje kurie yra galiojanti. Lentelė \textit{comments\_by\_listing} lentelė skirta komentarų, susijusių su tam tikru skelbimu, saugojimui. listing\_id čia yra particijos raktas, o \textit{created\_at} ir \textit{comment\_id} - klasterizavimo raktai. \textit{created\_at} rikiavimas <<Desc>>, naujausi komentarai bus pateikti pirmiausia, leidžiant vartotojams matyti paskutinius komentarus apie skelbimus.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{images/physical-data-model.png}
+    \caption{Fizinis duomenų modelis}
+    \label{fig:physical-data-model}
+\end{figure}
+\newpage
+\subsection{Duomenų bazės sukūrimo sakiniai}
+
+\begin{listing}[H]
+\begin{minted}{sql}
+    CREATE TABLE user_profiles
+    (
+        user_id           UUID PRIMARY KEY,
+        first_name        TEXT,
+        last_name         TEXT,
+        registration_date TIMESTAMP,
+        phone_number      TEXT
+    );
+\end{minted}
+\caption{Vartotojų profilių lentelė}
+\end{listing}
+
+\begin{listing}[H]
+\begin{minted}{sql}
+    CREATE TABLE users_by_phonenumber
+    (
+        phone_number  TEXT PRIMARY KEY,
+        password_hash TEXT,
+        user_id       UUID
+    );
+\end{minted}
+\caption{Vartotojai pagal telefono numerį}
+\end{listing}
+
+\begin{listing}[H]
+\begin{minted}{sql}
+    CREATE TABLE categories
+    (
+        category_id UUID PRIMARY KEY,
+        name        TEXT,
+        attributes  list<TEXT>
+    );
+\end{minted}
+\caption{Kategorijas su papildomais savybėmis}
+\end{listing}
+\textit{categories} lentelė naudoja sąrašo \textit{list} tipą \textit{attributes} stulpeliui. Turint kategoriją su keliomis charakteristikomis ar atributais, naudojant \textit{list}, galima bus lengvai pridėti, pašalinti arba atnaujinti atributus viename lauke be poreikio keisti lentelės struktūrą ar pridėti papildomus stulpelius. 
+
+\begin{listing}[H]
+\begin{minted}{sql}
+    CREATE TABLE listings
+    (
+        listing_id    UUID PRIMARY KEY,
+        created_at    TIMESTAMP,
+        user_id       UUID,
+        category_id   UUID,
+        category_name TEXT,
+        title         TEXT,
+        description   TEXT,
+        is_valid      BOOLEAN,
+        attributes    map<text, text>
+    );
+\end{minted}
+\caption{Skelbimų lentelė}
+\end{listing}
+Šioje listings lentelės struktūroje \textit{attributes} stulpelis yra sukurtas kaip \textit{map<text, text>} tipo, kuris yra labai naudingas norint saugoti papildomą, dinamišką arba lanksčią informaciją apie kiekvieną skelbimą. Kiekvienas skelbimas gali turėti skirtingus atributus, priklausomai nuo jo pobūdžio, kategorijos ar kitų veiksnių. \textit{map<text, text>} leidžia lanksčiai pridėti bet kokius reikalingus atributus be poreikio keisti lentelės schemą.
+
+\begin{listing}[H]
+\begin{minted}{sql}
+    CREATE TABLE newest_listings
+    (
+        date_bucket TEXT,
+        listing_id    UUID,
+        created_at    TIMESTAMP,
+        user_id       UUID,
+        category_id   UUID,
+        category_name TEXT,
+        title         TEXT,
+        description   TEXT,
+        is_valid      BOOLEAN,
+        attributes    map<text, text>,
+        PRIMARY KEY ((date_bucket), created_at)
+    ) WITH CLUSTERING ORDER BY (created_at DESC);
+\end{minted}
+\caption{Naujausi skelbimai lentelė}
+\end{listing}
+
+Čia \textit{date\_bucket} yra būdas padalinti ar "segmentuoti" duomenis į smulkesnius dalis arba grupes. Tai leidžia efektyviau valdyti ir paskirstyti duomenis Cassandra klasteriuose, ypač kai kalbama apie didelius duomenų kiekius.
+
+
+\begin{listing}[H]
+\begin{minted}{sql}
+    CREATE TABLE listings_by_user
+    (
+        user_id       UUID,
+        created_at    TIMESTAMP,
+        listing_id    UUID,
+        category_id   UUID,
+        category_name TEXT,
+        title         TEXT,
+        description   TEXT,
+        is_valid      BOOLEAN,
+        PRIMARY KEY ((user_id), created_at, listing_id)
+    ) WITH CLUSTERING ORDER BY (created_at DESC, listing_id DESC);
+\end{minted}
+\caption{Konkretaus vartotojo skelbimai}
+\end{listing}
+
+\begin{listing}[H]
+\begin{minted}{sql}
+    CREATE TABLE listings_by_category
+    (
+        category_id   UUID,
+        category_name TEXT,
+        listing_id    UUID,
+        user_id       UUID,
+        title         TEXT,
+        description   TEXT,
+        created_at    TIMESTAMP,
+        is_valid      BOOLEAN,
+        date_bucket   TEXT,
+        PRIMARY KEY ((category_id, date_bucket), is_valid, created_at, listing_id)
+    ) WITH CLUSTERING ORDER BY (is_valid ASC, created_at DESC, listing_id DESC);
+\end{minted}
+\caption{Skelbimai pagal kategorijas}
+\end{listing}
+
+\begin{listing}[H]
+\begin{minted}{sql}
+    CREATE TABLE comments_by_listing
+    (
+        listing_id UUID,
+        comment_id UUID,
+        user_id    UUID,
+        user_name  TEXT,
+        comment    TEXT,
+        created_at TIMESTAMP,
+        PRIMARY KEY (listing_id, created_at, comment_id)
+    ) WITH CLUSTERING ORDER BY (created_at DESC, comment_id DESC);
+\end{minted}
+\caption{Skelbimų komentarai}
+\end{listing}
+
+\section{Tipinių užklausų sakiniai}
+Šiame skyriuje yra pateikti pavyzdines užklausas, kurias atlikau naudojant įrašus/pavyzdiniai duomenys, sukurtus su Python skripto pagalba.
+
+\subsection{Vartotojo registracija ir profilio sukūrimas}
+\begin{listing}[H]
+\begin{minted}[breaklines]{sql}
+INSERT INTO users_by_phonenumber (phone_number, password_hash, user_id) VALUES ('123456780', 'password_hash_0', 3103eaec-1144-43c2-a930-d604367b4ba0);
+
+INSERT INTO user_profiles (user_id, first_name, last_name, registration_date, phone_number)
+VALUES (3103eaec-1144-43c2-a930-d604367b4ba0, 'FirstName0', 'LastName0', '2023-08-23', '123456780');
+\end{minted}
+\caption{Vartotojo registracija ir profilio sukūrimas}
+\end{listing}
+
+\subsection{Skelbimo sukūrimas}
+Kuriant skelbimą reikia atnaujinti keletą eilučių arba atlikti kelias įrašymo operacijas vienu metu, todėl skelbimai sukuriami naudojant \textit{BATCH} metodą ir yra priskiriami konkrečiam vartotojui, kurio \textit{user\_id = 3103eaec-1144-43c2-a930-d604367b4ba0}
+\begin{listing}[H]
+\begin{minted}[breaklines]{sql}
+BEGIN BATCH
+INSERT INTO listings (listing_id, created_at, user_id, category_id, category_name, title, description, is_valid, attributes) 
+VALUES (ed5f15d0-b6ef-40f4-bb2f-1e1f37d64da2, '2022-02-25', 3103eaec-1144-43c2-a930-d604367b4ba0, 154f1a92-3674-4fde-bcba-4980c24585d2, 'Sports', 'Title 0', 'Description 0', True, {'brand': 'BrandName', 'condition': 'New', 'size': 'Medium'});
+
+INSERT INTO newest_listings (listing_id, created_at, user_id, category_id, category_name, title, description, is_valid, attributes, date_bucket) 
+VALUES (ed5f15d0-b6ef-40f4-bb2f-1e1f37d64da2, '2022-02-25', 3103eaec-1144-43c2-a930-d604367b4ba0, 154f1a92-3674-4fde-bcba-4980c24585d2, 'Sports', 'Title 0', 'Description 0', True, {'brand': 'BrandName', 'condition': 'New', 'size': 'Medium'}, 'bucket_5');
+
+INSERT INTO listings_by_user (user_id, created_at, listing_id, category_id, category_name, title, description, is_valid) 
+VALUES (3103eaec-1144-43c2-a930-d604367b4ba0, '2022-02-25', ed5f15d0-b6ef-40f4-bb2f-1e1f37d64da2, 154f1a92-3674-4fde-bcba-4980c24585d2, 'Sports', 'Title 0', 'Description 0', True);
+
+INSERT INTO listings_by_category (category_id, category_name, listing_id, user_id, title, description, created_at, is_valid, date_bucket) 
+VALUES (154f1a92-3674-4fde-bcba-4980c24585d2, 'Sports', ed5f15d0-b6ef-40f4-bb2f-1e1f37d64da2, 3103eaec-1144-43c2-a930-d604367b4ba0, 'Title 0', 'Description 0', '2022-02-25', True, 'bucket_5');
+APPLY BATCH;
+\end{minted}
+\caption{Sukurti skelbimą (laikant, kad kode atributai yra validuoti)}
+\end{listing}
+
+\subsection{Naujos kategorijos sukūrimas}
+\begin{listing}[H]
+\begin{minted}[breaklines]{sql}
+INSERT INTO categories (category_id, name, attributes) VALUES (54adb90f-203a-41db-b2be-9d59d2244afc, 'Electronics', ['attr1', 'attr2']);
+INSERT INTO categories (category_id, name, attributes) VALUES (154f1a92-3674-4fde-bcba-4980c24585d2, 'Sports', ['attr1', 'attr2']);
+\end{minted}
+\caption{Sukurti naują kategoriją}
+\end{listing}
+
+\subsection{Komentaro po skelbimo palikimas}
+\begin{listing}[H]
+\begin{minted}[breaklines]{sql}
+INSERT INTO comments_by_listing (listing_id, comment_id, user_id, user_name, comment, created_at) 
+VALUES (70995d0d-5d78-4d2e-b1b6-150092570fbc, 90fda496-e763-4021-a697-81859e98fc9d, 3103eaec-1144-43c2-a930-d604367b4ba0, 'SpecificUser', 'Sample comment from SpecificUser', '2023-10-25');
+\end{minted}
+\caption{Palikti komentarą po skelbimo}
+\end{listing}
+
+\subsection{Vartotojų ir administratorių galimybės}
+\begin{listing}[H]
+\begin{minted}[breaklines]{sql}
+SELECT * FROM newest_listings 
+WHERE date_bucket = 'bucket_5' 
+LIMIT 10;
+\end{minted}
+\caption{Naujausius 10 skelbimų sistemoje}
+\end{listing}
+\begin{listing}[H]
+\begin{minted}[breaklines]{sql}
+SELECT * FROM listings_by_user 
+WHERE user_id = 3103eaec-1144-43c2-a930-d604367b4ba0 
+LIMIT 10;
+\end{minted}
+\caption{Konkretaus vartotojo 10 naujausių skelbimų}
+\end{listing}
+\begin{listing}[H]
+\begin{minted}[breaklines]{sql}
+SELECT COUNT(*) FROM listings_by_user 
+WHERE user_id = 3103eaec-1144-43c2-a930-d604367b4ba0;
+\end{minted}
+\caption{Visą konkretaus vartotojo parašytų skelbimų skaičių}
+\end{listing}
+\begin{listing}[H]
+\begin{minted}[breaklines]{sql}
+SELECT * FROM listings_by_category 
+WHERE category_id = 154f1a92-3674-4fde-bcba-4980c24585d2 
+AND date_bucket = 'bucket_5' 
+AND is_valid = true 
+ORDER BY created_at DESC;
+\end{minted}
+\caption{Galiojančius skelbimus tam tikroje kategorijoje tam tikrame buckete (surikiuotus nuo naujausio iki seniausio)}
+\end{listing}
+
+\printbibliography
+
+\end{document}
