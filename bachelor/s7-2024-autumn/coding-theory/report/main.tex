@@ -1,0 +1,722 @@
+\documentclass{VUMIFInfKursinis}
+\usepackage{algorithmicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{bm}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{hyperref}  % Nuorodų aktyvavimas
+\usepackage{url}
+\usepackage{tabularx}
+\university{Vilniaus universitetas}
+\faculty{Matematikos ir informatikos fakultetas}
+\institute{Informatikos institutas}  % Užkomentavus šią eilutę - institutas neįtraukiamas į titulinį
+\department{Informatikos katedra}
+\papertype{Klaidas taisantys kodai}
+\title{Ataskaita}
+\status{4 kurso 1 grupės studentas}
+\author{Tomas Kozakas}
+\supervisor{Asist., Dr., Gintaras Skersys}
+\date{Vilnius \\ 2025}
+\setmonofont{DejaVuSansMono.ttf}[Scale=0.85]
+\usepackage{xcolor}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=4pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+\renewcommand{\lstlistingname}{Kodas}
+\lstset{
+    columns=fullflexible,      % Use full width of column for code
+    keepspaces=true            % Keeps spaces when copying from PDF
+}
+
+
+\bibliography{bibliografija} 
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+
+\section{Užduoties aprašymas}
+Šios užduoties tikslas – sukurti programą, kuri modeliuotų klaidų taisymo kodo \( C \) veikimą virš baigtinio kūno \( F_q \). Programa turi užkoduoti informaciją, perduoti ją kanalu su klaidos tikimybe \( p_e \), ir dekoduoti, naudojant grandininį (step-by-step) dekodavimo algoritmą. Vartotojas gali pasirinkti kūno dydį \( q \), kodo parametrus bei klaidos tikimybę.
+
+Realizuojami trys scenarijai, kuriais vartotojas gali perduoti:
+
+\begin{enumerate}
+    \item \textbf{Vektorių}
+    \item \textbf{Tekstą}
+    \item \textbf{Paveikslėlį}
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\small % Reduce font size
+\begin{tabularx}{\textwidth}{|X|X|X|X|}
+\hline
+\textbf{Kūnas} & \textbf{Kodas} & \textbf{Dekodavimo algoritmas} & \textbf{Kodo parametrai} \\
+\hline
+\( q = 2 \) & tiesinis kodas \( C[n,k] \) & grandininis (step-by-step) dekodavimas (p. 79) & kodo ilgis \( n \), dimensija \( k \), generuojanti matrica \( G \) \\
+\hline
+\end{tabularx}
+\caption{Kūno, kodo ir dekodavimo algoritmo parametrai}
+\end{table}
+
+\section{Programos veikimas}
+
+Programa (kodą galima surasti: \hyperlink{https://github.com/tkozakas/coding-theory}{https://github.com/tkozakas/coding-theory}) atlieka tris pagrindines funkcijas: užkoduoja informaciją \footref{encode}, perduoda ją per kanalą su klaidos tikimybe \( p_e \) \footref{introduceErrors} ir dekoduoja naudodama grandininį (step-by-step) dekodavimo algoritmą \footref{decode}.
+
+\subsection{Matricu generavimas}
+Vartotojas turi įvesti arba automatiškai sugeneruoti generuojančios matricos \( G \) eilutėms ir stulpeliams nurodytus parametrus. Toliau programa automatiškai sugeneruoja tikrinimo (parity check) matrica \( H \) ir apskaičiuojami koset leader'iai su sindromais, kurie leidžia efektyviai identifikuoti klaidas perduotuose duomenų blokuose.
+
+\subsection{Koset lyderių paieška ir Sindromų skaičiavimas}
+Programa generuoja visus galimus klaidų šablonus ir jų atitinkamus sindromus, naudodama funkciją \texttt{findCosetLeaders}\footref{findCosetLeaders}. Kiekvienam galimam klaidos šablonui skaičiuojamas sindromas.
+
+Programa naudoja koseto lyderių sąrašą (angl. \textit{coset leaders}), kurį sudaro kiekvienam sindromui su mažiausiu galimu Hamingo svoriu priskirti klaidų vektoriai. Naudojant šiuos klaidų šablonus ir jų sindromus, programa pasirenka lyderį su mažiausia Hamingo svorio reikšme kiekvienam sindromui.
+
+Funkcija \texttt{generateErrorPatterns} generuoja visus klaidų šablonus su tam tikru svoriu, o funkcija \texttt{updateCosetLeaders} atnaujina koseto lyderius, jei atranda mažesnio svorio klaidų vektorių.
+
+Šis algoritmas veikia, kol visiems sindromams priskiriamas optimalus klaidos vektorius su mažiausia Hamingo svorio reikšme.
+
+\subsection{Bloko gavimas}
+Iš pradžių informacija (tekstą arba paveikslėlį) konvertuoja į dvejetainį bitų kodą, po to taikomas bitų sekos padalijimas į dalis arba blokus (angl. "blocks") pagal dydį \( k \). Jei vaizdo duomenų seką suskaidžius negaunamas pilnas vektorius, jis yra užpildomas nuliniais bitais iki reikiamo dydžio \( k \).
+
+\pagebreak
+\subsection{Užkodavimo procesas}
+Musu informacijos bloką (vektorius)
+$m = 
+\begin{pmatrix}
+m_1 & m_2 & \cdots & m_k
+\end{pmatrix}$. 
+programa užkoduoja, naudojant generuojanti matrica \( G \), kurio parametrai yra kodo ilgis \( n \), dimensija \( k \). Generuojanti matrica gali būti arba įvesta vartotojo, arba sugeneruota programos automatiškai. Generuojanti matrica turi formą:
+
+\[
+G = (I \mid A)
+\]
+
+kur \( I \) yra vienetinė (standartinio pavidalo) \( k \times k \) matrica, o \( A \) – atsitiktinių skaičių matrica, kurios dydis yra \( k \times (n - k) \).
+
+$G = 
+\begin{pmatrix}
+g_{11} & g_{12} & \cdots & g_{1n} \\
+g_{21} & g_{22} & \cdots & g_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+g_{k1} & g_{k2} & \cdots & g_{kn}
+\end{pmatrix}$
+
+
+$c = (m \cdot G) =
+\begin{pmatrix}
+m_1 & m_2 & \cdots & m_k
+\end{pmatrix}
+\cdot
+\begin{pmatrix}
+g_{11} & g_{12} & \cdots & g_{1n} \\
+g_{21} & g_{22} & \cdots & g_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+g_{k1} & g_{k2} & \cdots & g_{kn}
+\end{pmatrix}
+=
+\begin{pmatrix}
+c_1 & c_2 & \cdots & c_n
+\end{pmatrix}$
+
+\(c \) - yra užkoduotas vektorius
+
+\subsection{Perdavimas kanalu}
+Užkoduota informacija siunčiama per kanalą \footref{introduceErrors}, kuris modeliuoja klaidų atsiradimą su tikimybe \( p_e \). Kanale kiekvienas siunčiamas kūno \( F_q \) simbolis yra iškraipomas su tikimybe \( p_e \), nepriklausomai nuo kitų simbolių iškraipymo. 
+
+Kanalo veikimo principas yra toks: kiekvienam siunčiamam kūno \( F_q \) elementui atsitiktinai traukiamas skaičius \( a \) iš intervalo \([0, 1]\). Jei šis atsitiktinis skaičius \( a \) yra mažesnis už klaidos tikimybę \( p_e \), siunčiamas elementas yra iškraipomas, priešingu atveju – paliekamas nepakitęs.
+
+\begin{itemize}
+    \item Jei \( q = 2 \), kanalo veikimas yra paprastas: simbolis \( 0 \) pakeičiamas į \( 1 \), o \( 1 \) pakeičiamas į \( 0 \).
+    \item Jei \( q > 2 \), iš likusių \( q-1 \) kūno \( F_q \) elementų atsitiktinai parenkamas kitas elementas, kuriuo pakeičiamas siunčiamas simbolis. Tam naudojamas jau sugeneruotas atsitiktinis skaičius \( a \). Intervalas \([0, p_e]\) padalijamas į \( q-1 \) lygias dalis, ir nustatoma, kuriai daliai priklauso \( a \), kad būtų galima pasirinkti naują elementą.
+\end{itemize}
+
+\pagebreak
+\subsection{Dekodavimo procesas}
+
+Gautas vektorius po kanalo klaidų yra dekoduojamas naudojant grandininį dekodavimo algoritmą \texttt{decodeStepByStep}\footref{decode}. Dekodavimo metu naudojama pariteto tikrinimo matrica $H$ ir koseto lyderiai, kad būtų pataisytos klaidos.
+
+Dekodavimo algoritmas atliekamas taip:
+
+\begin{enumerate}
+    \item Skaičiuojamas gauto vektoriaus $r$ sindromas $s$, naudojant formulę:
+    \[
+    s = H \cdot r^T
+    \]
+    kur $H$ yra pariteto tikrinimo matrica, o $r$ – gautas vektorius.
+    \item Pagal sindromą parenkamas koseto lyderis iš \texttt{cosetLeadersMap}, kuris nurodo minimalų klaidų skaičių, reikalingą taisymui.
+    \item Jei koseto lyderio svoris yra nulis ($w = 0$), tai reiškia, kad gautas vektorius yra teisingas kodinis žodis, ir dekodavimo procesas yra baigtas.
+    \item Jei koseto lyderio svoris nėra nulis, grandininis dekodavimas vyksta toliau, iteratyviai keičiant (apverčiant) po vieną bitą gautame vektoriuje.
+    \item Kiekvieną kartą apvertus bitą, perskaičiuojamas naujas sindromas ir tikrinama, ar naujojo koseto lyderio svoris sumažėjo. Jei naujas svoris yra mažesnis, pakeitimas išlaikomas, kitaip bitas grąžinamas į ankstesnę būseną.
+    \item Šis procesas kartojamas, kol bus pasiektas teisingas kodinis žodis arba nebus galima pataisyti daugiau klaidų.
+\end{enumerate}
+
+\section{Eksperimentai}
+
+\subsection{Matricų skaičiavimas}
+Lentelėje \ref{generating_matrixes}, matome, kaip matricos generavimo sudėtingumas beveik nesikeičia didėjant n. Tai rodo, kad generavimo laikas išlieka stabilus, net kai didėja matricos dydis ar kontrolinių bitų skaičius. Tačiau, priešingai nei matricų generavimas, coset leader apskaičiavimo laikas auga itin sparčiai. Tai reiškia, kad nors didesnė n reikšmė nelemia žymaus generavimo laiko pailgėjimo, coset leader apskaičiavimas tampa vis sudėtingesnis. Jei reikia atlikti didesnį klaidų taisymą, n turėtų būti didesnis, tačiau tai reikš žymiai ilgesnį coset leader skaičiavimo laiką.
+\begin{table}[h!]
+\centering
+\caption{Matricų generavimo rezultatai, kai $k = 16$, paleista 100 kartų}
+\begin{tabularx}{\textwidth}{|X|X|X|X|X|}
+\hline
+\textbf{n} & \textbf{Vid. generavimo laikas (ns)} & \textbf{Vid. pariteto tikrinimo laikas (ns)} & \textbf{Vid. coset leader laikas (ns)} & \textbf{Coset leaderių skaičius} \\ \hline
+17 & 7455 & 3187 & 276947 & 2 \\ \hline
+18 & 3025 & 1520 & 440916 & 4 \\ \hline
+19 & 9847 & 2143 & 1069407 & 8 \\ \hline
+20 & 4056 & 2642 & 2805088 & 16 \\ \hline
+21 & 3427 & 2243 & 5105749 & 32 \\ \hline
+22 & 3698 & 2650 & 11851832 & 64 \\ \hline
+23 & 4303 & 4586 & 27307576 & 128 \\ \hline
+24 & 4568 & 2072 & 54633893 & 256 \\ \hline
+25 & 5204 & 2172 & 131037792 & 512 \\ \hline
+26 & 5655 & 2342 & 275484468 & 1024 \\ \hline
+\end{tabularx}
+\label{generating_matrixes}
+\end{table}
+
+\subsection{Grandininis (step-by-step) dekodavimas sėkmės rodiklių rezultatai}
+Šiame skyriuje pateikiami grandininio algoritmo sėkmės rodikliai, kai duomenys buvo perduoti per kanalą, turintį skirtingą klaidos tikimybę ($P_e$). Rezultatai pateikiami trimis klaidos tikimybėmis: $P_e = 0.001$, $P_e = 0.01$ ir $P_e = 0.1$.
+
+Sėkmės rodiklis (\textit{success rate}) apskaičiuojamas pagal šią formulę:
+
+\[
+\text{Sėkmės rodiklis} = 
+\begin{cases} 
+100\%, & \text{jei}\ \text{totalIntroducedErrors} = 0 \\
+\left( \frac{\text{totalFixedErrors}}{\text{totalIntroducedErrors}} \right) \times 100\%, & \text{jei}\ \text{totalIntroducedErrors} > 0
+\end{cases}
+\]
+
+Čia:
+\begin{itemize}
+    \item \textbf{totalIntroducedErrors} – bendras įvestų klaidų skaičius.
+    \item \textbf{totalFixedErrors} – ištaisytų klaidų skaičius.
+\end{itemize}
+
+Lentelėse pateikti skaičiai 9, 10, 11, 12, 13 ir t. t. atitinka mūsų naudojamų generuojančių matricų eilučių skaičių ($n$). Generuojanti matrica yra naudojama kodavimui ir klaidų taisymui, o $n$ nurodo kiekvienos matricos dimensijas. 
+
+Tuo tarpu \textit{Bloko dydis} nurodo mūsų bloko dydį, tai yra bitų seką, kurią mes norime perduoti per kanalą. Bloko dydis gali svyruoti nuo mažesnių (pvz., 8, 16 bitų) iki didesnių (pvz., 128, 256 bitų)
+
+
+\captionsetup[table]{name=Rezultatų lentelė}
+\begin{table}[htbp]
+\centering
+\caption{Sėkmės rodiklis, kai $P_e = 0.001$}
+\begin{tabularx}{\textwidth}{|X|X|X|X|X|X|X|X|X|X|X|}
+\hline
+Bloko dydis & 9  & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 \\
+\hline
+8   & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 \\
+16  & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 \\
+32  & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 \\
+64  & 100.00 & 100.00 & 100.00 & 100.00 & 0.00   & 100.00 & 100.00 & 0.00   & 100.00 & 100.00 \\
+128 & 0.00   & 100.00 & 100.00 & 0.00   & 100.00 & 100.00 & 9.52   & 100.00 & 100.00 & 100.00 \\
+256 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 0.00   & 100.00 & 100.00 \\
+\hline
+\end{tabularx}
+\label{table:pe001}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Sėkmės rodiklis, kai $P_e = 0.01$}
+\begin{tabularx}{\textwidth}{|X|X|X|X|X|X|X|X|X|X|X|}
+\hline
+Bloko dydis & 9  & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 \\
+\hline
+8   & 0.00   & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 \\
+16  & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00 & 50.00  & 100.00 & 100.00 \\
+32  & 0.00   & 100.00 & 0.00   & 100.00 & 100.00 & 100.00 & 100.00 & 25.00  & 100.00 & 100.00 \\
+64  & 100.00 & 100.00 & 14.29  & 100.00 & 0.00   & 0.00   & 100.00 & 0.00   & 0.00   & 100.00 \\
+128 & 0.00   & 100.00 & 3.45   & 100.00 & 0.00   & 4.35   & 0.00   & 6.67   & 7.41   & 0.00   \\
+256 & 3.85   & 0.00   & 1.74   & 1.30   & 2.21   & 4.35   & 6.12   & 4.50   & 1.94   & 6.38   \\
+\hline
+\end{tabularx}
+\label{table:pe01}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Sėkmės rodiklis, kai $P_e = 0.1$}
+\begin{tabularx}{\textwidth}{|X|X|X|X|X|X|X|X|X|X|X|}
+\hline
+Bloko dydis & 9  & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 \\
+\hline
+8   & 0.00   & 0.00   & 0.00   & 100.00 & 100.00 & 0.00   & 0.00   & 0.00   & 100.00 & 100.00 \\
+16  & 0.00   & 0.00   & 16.67  & 16.67  & 0.00   & 50.00  & 50.00  & 33.33  & 22.22  & 66.67  \\
+32  & 8.33   & 7.14   & 0.00   & 33.33  & 0.00   & 14.29  & 22.22  & 12.50  & 12.50  & 10.00  \\
+64  & 0.00   & 1.92   & 0.00   & 10.26  & 8.57   & 14.81  & 10.26  & 11.54  & 10.17  & 3.28   \\
+128 & 0.65   & 0.00   & 2.82   & 2.15   & 3.43   & 3.95   & 4.72   & 3.18   & 2.79   & 4.55   \\
+256 & 0.22   & 0.44   & 1.26   & 2.03   & 2.00   & 1.82   & 1.15   & 1.57   & 1.60   & 1.87   \\
+\hline
+\end{tabularx}
+\label{table:pe1}
+\end{table}
+\pagebreak
+Kaip matome iš lentelės \ref{table:pe001}, kai $P_e = 0.001$, sėkmės rodiklis yra arti 100\% daugumai įėjimo dydžių ir $n$ verčių, rodančių, kad sistema puikiai taiso klaidas esant mažai klaidų tikimybei. Tai rodo, kad algoritmas efektyviai veikia esant labai nedidelei klaidų tikimybei. Šią tendenciją taip pat galime pastebėti grafike \ref{fig:pegraph}, kuriame sėkmės rodiklis išlieka stabilus ir aukštas, nepriklausomai nuo didėjančių generuojančios matricos $n$ verčių.
+
+Tuo tarpu lentelėje \ref{table:pe01} matome, kad esant $P_e = 0.01$, didesni įėjimo dydžiai turi mažesnį sėkmės rodiklį, nors mažesnių įėjimo dydžių atvejais rodiklis išlieka aukštas. Grafike \ref{fig:pegraph} galime pastebėti, kad esant šiai klaidų tikimybei, sėkmės rodikliai tampa ne tokie stabilūs — atsiranda tam tikrų „šuolių“ tarp skirtingų $n$ verčių, o mažesni įėjimo dydžiai vis dar rodo geresnius rezultatus.
+
+Galiausiai, lentelėje \ref{table:pe1} (kai $P_e = 0.1$) matome, kad didėjant klaidų tikimybei, sėkmės rodikliai žymiai krinta, ypač didesnėms įėjimo dydžių vertėms. Šį didelį sėkmės rodiklio kritimą taip pat galime matyti grafike \ref{fig:pegraph}, kur didesnis klaidų kiekis sukelia didelius šuolius sėkmės rodikliuose tarp skirtingų $n$ verčių. Nepaisant to, esant didesniems $n$, kai kurios vertės rodo tam tikrą stabilizaciją, tačiau bendrai sėkmės rodiklis yra žymiai mažesnis.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/image.png}
+    \caption{Sėkmės rodiklis}
+    \label{fig:pegraph}
+\end{figure}
+\section{Programos Aprašymas}
+
+Programa palaiko vektorių, teksto ir paveikslėlių apdorojimą bei leidžia vartotojui koreguoti klaidų tikimybę ir kitus parametrus. Programa turi du režimus.
+
+Pirmasis režimas, naudojant grafinę sąsają \ref{fig:ui}, galima lengvai koreguoti parametrus ir atlikti generuojančiosios matricos ir pariteto tikrinimo matricos (\textit{Parity Check Matrix}) vizualizavimą bei jų koregavimą
+
+Antrasis režimas yra komandų eilutės pagrindu veikiantis režimas, kuris leidžia vartotojui atlikti visas tas pačias operacijas, išskyrus galimybę interaktyviai koreguoti iš kanalo išeinantį vektorių.
+
+\subsection{Programos failų struktūra}
+Programos kodas yra viduj src -> main -> java
+\begin{verbatim}
+java/
+├── model/
+│   └── CosetLeader.java
+├── processor/
+│   ├── Data.java
+│   ├── EncoderDecoder.java
+│   └── Processor.java
+├── ui/
+│   ├── FxTableInterface.java
+│   ├── FxUserInterface.java
+│   └── UserInterface.java
+└── Main.java
+\end{verbatim}
+
+\begin{itemize}
+    \item \textbf{model/CosetLeader.java}: koseto lyderių duomenų laikymo modelis.
+    \item \textbf{processor/Data.java}: duomenų apdorojimo ir saugojimo klasė.
+    \item \textbf{processor/EncoderDecoder.java}: užkodavimo ir dekodavimo proceso realizacija.
+    \item \textbf{processor/Processor.java}: bitų suskaidymo į dalis ir valdymo logika.
+    \item \textbf{ui/FxTableInterface.java}: lentelės sąsaja su grafinės vartotojo sąsajos (GUI) vizualizavimu.
+    \item \textbf{ui/FxUserInterface.java}: pagrindinė grafinė vartotojo sąsaja (GUI), naudojama interaktyviems veiksmams.
+    \item \textbf{ui/UserInterface.java}: sąsaja komandų eilutės režimui.
+    \item \textbf{Main.java}: pagrindinis programos paleidimo taškas.
+\end{itemize}
+
+
+\section{Programos paleidimas}
+Programa buvo parašyta naudojant Java programavimo kalbą (Java 21) ir naudoja Lombok biblioteką bei JavaFX grafinei vartotojo sąsajai. Programą galima paleisti tiek su grafine vartotojo sąsaja, tiek be jos, priklausomai nuo poreikio. Programa buvo sukompiliuota ir jos `.jar` failas yra `target` direktorijoje.
+
+Norėdami paleisti programą su grafine vartotojo sąsaja (žr. \ref{fig:ui}), naudokite pateiktą komandą. Atkreipkite dėmesį, kad kopijuojant komandą iš PDF failo, ji gali būti nukopijuota neteisingai!):
+
+\begin{lstlisting}[language=Bash, caption={Programos paleidimas su grafine vartotojo sąsaja}, label=run_ui]
+java -jar target/coding-theory-1.0.jar ui
+\end{lstlisting}
+
+Jei grafinė vartotojo sąsaja nereikalinga, programą galima paleisti be papildomų parametrų:
+
+\begin{lstlisting}[language=Bash, caption={Programos paleidimas be grafinės vartotojo sąsajos}, label=run_no_ui]
+java -jar target/coding-theory-1.0.jar
+\end{lstlisting}
+Tai pat galima surasti informacija README.md faile.
+
+\subsection{Naudojami įrankiai ir bibliotekos}
+\begin{itemize}
+    \item \textbf{Java 21} – Java versija, naudojama programos logikai ir skaičiavimams.
+    \item \textbf{JavaFX 21} – naudojama kuriant grafinę vartotojo sąsają (GUI).
+    \item \textbf{Lombok} – naudojama automatizuoti kodo rašymą, pavyzdžiui, generuojant getterius, setterius ir kitus šabloninius metodus.
+\end{itemize}
+
+\section{Programos įvedimo pavyzdžiai}
+
+Šiame skyriuje pateikiami vartotojo sąsajos įvedimo pavyzdžiai, iliustruojantys, kaip galima naudotis programa. Vartotojas gali įvesti vektorius, tekstą ar paveikslėlius, nurodyti generuojančią matricą ir keisti programos parametrus, tokius kaip klaidos tikimybė.
+
+\subsection{Pagrindinis meniu}
+Pagrindiniame meniu vartotojas gali pasirinkti, kokią veiksmą atlikti, pavyzdžiui, įvesti duomenis ar generuoti matricą.
+
+\textbf{Pavyzdys:}
+\begin{verbatim}
+Probability of error: 0.05000
+Number of symbols in the alphabet: 2
+Generator matrix: Empty
+Input vector length: 0
+Input vector: Empty
+
+Choose an option:
+1. Input (vector, text, image) to process
+2. Enter generating matrix
+3. Generate generating matrix
+4. Change probability of error
+5. Change number of symbols in the alphabet
+6. Debug mode (currently OFF)
+Choice: 1
+\end{verbatim}
+
+\subsection{Generuojančios matricos įvedimas}
+Vartotojas gali rankiniu būdu įvesti generuojančią matricą, nurodydamas eilutes su dvejetainėmis reikšmėmis (tik 0 ir 1).
+
+\textbf{Pavyzdys:}
+\begin{verbatim}
+Enter the number of columns (n): 5
+Enter the number of rows (k): 3
+
+Enter the matrix row by row (only 0s and 1s):
+1 0 1 0 1
+0 1 0 1 0
+1 1 0 0 1
+\end{verbatim}
+
+\subsection{Vektoriaus apdorojimas}
+Vartotojas gali pasirinkti apdoroti dvejetainį vektorių, kurį reikia įvesti konsolėje. Programa užkoduoja vektorių, įveda klaidas ir vėliau iškoduoja. n = 6, k = 5
+
+\textbf{Pavyzdys:}
+\begin{verbatim}
+Choose an option:
+1. Process Vector
+2. Process Text
+3. Process Image
+4. Back to main menu
+Choice: 1
+
+Enter the vector to encode:
+1, 0, 1, 1, 0
+
+Processing...
+
+Decoded blocks: [[1, 0, 1, 1, 0]]
+\end{verbatim}
+
+\subsection{Teksto apdorojimas}
+Teksto apdorojimo atveju, vartotojas įveda tekstą, kurį programa koduos ir vėliau ištaisys klaidas, atsiradusias siunčiant per kanalą. n = 12 ir k = 8
+
+\textbf{Pavyzdys:}
+\begin{verbatim}
+Choose an option:
+1. Process Vector
+2. Process Text
+3. Process Image
+4. Back to main menu
+Choice: 2
+
+Enter the text to encode:
+Hello World
+
+Processing...
+Decoded text: Hello World
+Decoded blocks: [[0, 1, 0, 0, 1, 0, 0, 0], [0, 1, 1, 0, 0, 1, 0, 1], [0, 1, 1, 0, 1, 1, 0, 0], [0, 1, 1, 0, 1, 1, 0, 0], [0, 1, 1, 0, 1, 1, 1, 1], [0, 0, 1, 0, 0, 0, 0, 0], [0, 1, 0, 1, 0, 1, 1, 1], [0, 1, 1, 0, 1, 1, 1, 1], [0, 1, 1, 1, 0, 0, 1, 0], [0, 1, 1, 0, 1, 1, 0, 0], [0, 1, 1, 0, 0, 1, 0, 0]]
+\end{verbatim}
+
+\subsection{Paveikslėlio apdorojimas}
+Vartotojas gali nurodyti paveikslėlio failo kelią. Programa užkoduoja paveikslėlį, įveda klaidas ir dekoduoja, išsaugodama rezultatą. n = 12, k = 8
+
+\textbf{Pavyzdys:}
+\begin{verbatim}
+Choose an option:
+1. Process Vector
+2. Process Text
+3. Process Image
+4. Back to main menu
+Choice: 3
+
+Enter the path to the image file:
+img/original_image.png
+
+Processing...
+Decoded image saved as img/decoded.png
+\end{verbatim}
+
+\begin{figure}[H]
+    \begin{subfigure}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/original_image.png}
+        \caption{Originalus paveikslėlis}
+        \label{fig:original}
+    \end{subfigure}
+    \begin{subfigure}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/decoded.png}
+        \caption{Dekoduotas paveikslėlis}
+        \label{fig:decoded}
+    \end{subfigure}
+    \begin{subfigure}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/without_code.png}
+        \caption{Paveikslėlis be kodo}
+        \label{fig:without_code}
+    \end{subfigure}
+    \caption{Palyginimas: originalus, dekoduotas ir paveikslėlis be kodo.}
+    \label{fig:comparison}
+\end{figure}
+
+
+\section*{Priedai}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/ui.png}
+    \caption{Grafinė sąsaja}
+    \label{fig:ui}
+\end{figure}
+
+\pagebreak
+\begin{lstlisting}[language=Java, caption={Pranešimo kodavimas}, label=encode]
+/**
+     * Encodes a message using the generator matrix G.
+     *
+     * @param m message to encode
+     * @param G generator matrix
+     * @return encoded message
+     */
+    public int[] encode(int[] m, int[][] G) {
+        int[] c = matrixVectorMultiply(m, G);
+        if (debug) {
+            StringBuilder message = Processor.getStringFromBits(m);
+            System.out.println("\n=========================================\n");
+            System.out.printf("Encoding message (m): %s (%s)%n", Arrays.toString(m), message);
+            System.out.println("\nGenerating matrix (G):");
+            printMatrix(G);
+            System.out.println("\nEncoded message (c): " + Arrays.toString(c));
+        }
+        return c;
+    }
+
+    /**
+     * Multiplies a matrix by a vector.
+     * @param m vector
+     * @param G matrix
+     * @return result of the multiplication
+     */
+    private int[] matrixVectorMultiply(int[] m, int[][] G) {
+        int[] c = new int[G[0].length];
+        for (int i = 0; i < G[0].length; i++) {
+            for (int j = 0; j < m.length; j++) {
+                c[i] += m[j] * G[j][i];
+            }
+            c[i] %= 2;
+        }
+        return c;
+    }
+\end{lstlisting}
+
+\pagebreak
+
+\begin{lstlisting}[language=Java, caption={Perdavimo kanalas}, label=introduceErrors]
+/**
+     * Introduces errors in a codeword.
+     * @param c codeword
+     * @param pe probability of error
+     * @param q number of symbols in the alphabet
+     * @return codeword with errors
+     */
+    public int[] introduceErrors(int[] c, double pe, int q) {
+        int[] r = Arrays.copyOf(c, c.length);
+
+        if (debug) {
+            System.out.println("\n=== Introducing Errors ===");
+            System.out.println("Original codeword (c): " + Arrays.toString(c));
+        }
+
+        for (int i = 0; i < r.length; i++) {
+            double a = random.nextDouble();
+            if (a < pe) {
+                if (q == 2) {
+                    r[i] ^= 1; // Flip the bit
+                } else if (q > 2) {
+                    // Change the symbol to a random one
+                    int currentSymbol = r[i];
+                    int newSymbol;
+                    do {
+                        newSymbol = random.nextInt(q);
+                    } while (newSymbol == currentSymbol);
+                    r[i] = newSymbol;
+                } else {
+                    throw new IllegalArgumentException("Invalid value for q: " + q);
+                }
+
+                if (debug) {
+                    System.out.printf("Error introduced at position %d: new symbol = %d%n%n", i, r[i]);
+                }
+            }
+        }
+
+        if (debug) {
+            System.out.println("Transmitted vector with errors (r): " + Arrays.toString(r));
+        }
+        return r;
+    }
+\end{lstlisting}
+
+\pagebreak
+
+\begin{lstlisting}[language=Java, caption={Coset lyderių paieška ir Sindromų skaičiavimas}, label=findCosetLeaders]
+/**
+     * Finds the coset leaders for each syndrome without a maximum weight constraint.
+     *
+     * @param H parity-check matrix
+     * @return map of coset leaders
+     */
+    public Map<String, CosetLeader> findCosetLeaders(int[][] H) {
+        int n = H[0].length; // Length of the codeword
+        int m = H.length; // Number of syndromes
+
+        Map<String, CosetLeader> cosetLeadersMap = new LinkedHashMap<>();
+        initializeCosetLeaders(cosetLeadersMap, m, n);
+
+        if (debug) {
+            System.out.println("\n=== Finding All Optimal Coset Leaders ===");
+            System.out.println("Syndrome | Error Pattern | Hamming Weight");
+        }
+
+        int weight = 0;
+        int unassignedSyndromes = cosetLeadersMap.size();
+
+        // Continue generating error patterns until all coset leaders are assigned with optimal weights
+        while (unassignedSyndromes > 0) {
+            List<int[]> errorPatterns = generateErrorPatterns(n, weight);
+            unassignedSyndromes -= updateCosetLeaders(cosetLeadersMap, H, errorPatterns, weight);
+            weight++;
+        }
+
+        if (debug) {
+            System.out.println("Total coset leaders found: " + cosetLeadersMap.size());
+        }
+
+        return cosetLeadersMap;
+    }
+
+    private void initializeCosetLeaders(Map<String, CosetLeader> cosetLeadersMap, int m, int n) {
+        int totalSyndromes = (int) Math.pow(2, m);
+        for (int i = 0; i < totalSyndromes; i++) {
+            int[] syndrome = new int[m];
+            for (int j = 0; j < m; j++) {
+                syndrome[j] = (i >> (m - 1 - j)) & 1;
+            }
+            String syndromeStr = Arrays.toString(syndrome);
+            cosetLeadersMap.put(syndromeStr, new CosetLeader(syndrome, null, n + 1));
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+    /**
+     * Updates coset leaders map with new error patterns and returns the count of updated syndromes.
+     *
+     * @param cosetLeadersMap map of coset leaders
+     * @param H               parity-check matrix
+     * @param errorPatterns   list of error patterns of the current weight
+     * @param weight          current weight of error patterns
+     * @return count of updated syndromes
+     */
+    private int updateCosetLeaders(Map<String, CosetLeader> cosetLeadersMap, int[][] H, List<int[]> errorPatterns, int weight) {
+        int updatedCount = 0;
+        for (int[] errorPattern : errorPatterns) {
+            int[] syndrome = computeSyndrome(H, errorPattern);
+            String syndromeStr = Arrays.toString(syndrome);
+
+            CosetLeader existingLeader = cosetLeadersMap.get(syndromeStr);
+            if (existingLeader != null && weight < existingLeader.weight()) {
+                // Update the coset leader with the new error pattern if it has a lower weight
+                cosetLeadersMap.put(syndromeStr, new CosetLeader(syndrome, errorPattern, weight));
+                updatedCount++;
+                if (debug) {
+                    System.out.println(syndromeStr + " | " + Arrays.toString(errorPattern) + " | " + weight);
+                }
+            }
+        }
+        return updatedCount;
+    }
+\end{lstlisting}
+\pagebreak
+\begin{lstlisting}[language=Java, caption={Dekodavimo procesas}, label=decode]
+ /**
+     * Decodes a received vector using the parity-check matrix H and coset leaders.
+     * @param r received vector
+     * @param H parity-check matrix
+     * @param cosetLeadersMap map of coset leaders
+     * @return decoded vector
+     */
+    public int[] decodeStepByStep(int[] r, int[][] H, Map<String, CosetLeader> cosetLeadersMap) {
+        int n = r.length;
+        int i = 0;
+        int[] rCopy = Arrays.copyOf(r, n);
+
+        while (true) {
+            int[] syndrome = computeSyndrome(H, rCopy);
+            String syndromeStr = Arrays.toString(syndrome);
+            CosetLeader cosetLeader = cosetLeadersMap.get(syndromeStr);
+            int w = (cosetLeader != null) ? cosetLeader.weight() : n + 1;
+
+            if (w == 0) {
+                if (debug) {
+                    System.out.println("Corrected codeword: " + Arrays.toString(rCopy));
+                }
+                return rCopy;
+            }
+
+            if (i >= n) {
+                System.out.println("Error: Cannot decode the received vector.");
+                return rCopy;
+            }
+
+            // Flip bit i
+            rCopy[i] ^= 1;
+
+            // Compute new syndrome and coset leader weight
+            int[] syndromeNew = computeSyndrome(H, rCopy);
+            String syndromeNewStr = Arrays.toString(syndromeNew);
+            CosetLeader cosetLeaderNew = cosetLeadersMap.get(syndromeNewStr);
+            int wNew = (cosetLeaderNew != null) ? cosetLeaderNew.weight() : n + 1;
+
+            // If the new weight is less than the previous weight, keep the bit flipped
+            if (wNew < w) {
+                if (debug) {
+                    System.out.printf("Flipped bit %d, new coset leader weight %d < %d%n", i + 1, wNew, w);
+                }
+            } else {
+                rCopy[i] ^= 1;
+            }
+            i++;
+        }
+    }
+\end{lstlisting}
+
+
+
+\printbibliography[heading=bibintoc] % Literatūros šaltiniai aprašomi
+
+\appendix  % Priedai
+
+
+\end{document}
