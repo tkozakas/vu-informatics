@@ -1,0 +1,35 @@
+
+=== Classifier model (full training set) ===
+
+Linear regression on PctPolicBlack
+
+0.64 * PctPolicBlack + 0.1
+
+Predicting 0 if attribute value is missing.
+
+
+Time taken to build model: 0.06 seconds
+
+Time taken to test model on training data: 0 seconds
+
+=== Error on training data ===
+
+Correlation coefficient                  0.2575
+Mean absolute error                      0.1745
+Root mean squared error                  0.2251
+Relative absolute error                 97.838  %
+Root relative squared error             96.627  %
+Total Number of Instances             1994     
+
+Time taken to perform cross-validation: 0.01 seconds
+
+
+=== Cross-validation ===
+
+Correlation coefficient                  0.2557
+Mean absolute error                      0.1745
+Root mean squared error                  0.2252
+Relative absolute error                 97.841  %
+Root relative squared error             96.6533 %
+Total Number of Instances             1994     
+
