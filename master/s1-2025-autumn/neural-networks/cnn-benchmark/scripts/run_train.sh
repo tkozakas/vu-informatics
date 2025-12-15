@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:4
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=16G
+#SBATCH --time=02:00:00
+#SBATCH --job-name=tinyimagenet_benchmark
+#SBATCH --output=logs/tinyimagenet_benchmark_%j.out
+
+# load UV Python & your venv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
+
+rm -rf .venv
+uv python install 3.12
+uv venv --python 3.12
+source .venv/bin/activate
+
+uv pip install -r requirements.txt
+uv pip install torch torchvision torchaudio
+
+# run training
+cd src
+python train.py \
+  --architecture ResNet50 \
+  --device cuda \
+  --cpu-workers 8 \
+  --k-folds 3 \
+  --epochs 20 \
+  --batch-size 1024 \
+  --lr 0.001 \
+  --patience 5
