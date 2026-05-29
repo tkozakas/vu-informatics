@@ -1,0 +1,671 @@
+\documentclass[english]{VUMIFTemplateClass}
+
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{verbatim}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{pgfgantt}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{diagbox}
+\usepackage{tikz}
+
+\usepackage{titlesec}
+\newcommand{\sectionbreak}{\clearpage}
+
+% Colors for the risk matrix
+\definecolor{risklow}{HTML}{C6EFCE}
+\definecolor{riskmed}{HTML}{FFEB9C}
+\definecolor{riskhigh}{HTML}{FFC7CE}
+
+\studijuprograma{Informatics}
+\darbotipas{Project Vision}
+\darbopavadinimas{Organizing a Spring Kayaking Trip for Students}
+\autorius{Tomas Kozakas, Informatics Group 1}
+
+
+\begin{document}
+\selectlanguage{english}
+
+\onehalfspacing
+\input{titulinis}
+
+\selectlanguage{english}
+\singlespacing
+
+\tableofcontents
+\onehalfspacing
+
+\section{Goal}
+
+To organize a one-day kayaking trip on the Neris river for 20 or more MIF students, so they can relax, socialize, and spend time in nature, without exceeding a total budget of 800~EUR.
+
+\subsection{Motivation}
+
+MIF students lack informal events outside the university setting. After the winter exam session, many are burned out, and inter-group socialization is weak - students from different years and groups rarely meet in non-academic settings. In SA surveys, 72\,\% of students said they would like more informal events, yet no one takes the initiative to organize them. A kayaking trip is an accessible, affordable, and easily organized format that combines active outdoor recreation with social integration.
+
+\subsection{Situation Before the Project}
+
+Before the project, MIF students have no organized outdoor event this semester. Inter-group socialization occurs only during lectures, and there is no event-organizing experience or documentation that future organizers could use.
+
+\subsection{Situation After the Project}
+
+After the project, at least one outdoor event with will have been successfully held. The organizing team will have gained practical event-organizing experience, and the prepared documentation (\enquote{playbook}) will allow to replicate a similar events.
+
+\section{Project Implementation Concept}
+
+\subsection{Comparison of Alternatives}
+
+We evaluated 3 route options using a weighted scoring method. The rating scale is 1-5, where 5 is best, the weights 1-3:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|c|c|c|c|}
+\hline
+\textbf{Criterion} & \textbf{Weight} & \textbf{Ožkiniai-White Bridge} & \textbf{Trakai (lake)} & \textbf{Žeimena} \\
+\hline
+Safety             & 3 & 5 (15) & 4 (12) & 3 (9)  \\
+\hline
+Accessibility      & 3 & 5 (15) & 3 (9)  & 1 (3)  \\
+\hline
+Cost               & 2 & 4 (8)  & 4 (8)  & 3 (6)  \\
+\hline
+Scenery            & 1 & 3 (3)  & 4 (4)  & 5 (5)  \\
+\hline
+Logistics          & 2 & 5 (10) & 3 (6)  & 2 (4)  \\
+\hline
+\textbf{Total}     &   & \textbf{51} & \textbf{39} & \textbf{27} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Ožkiniai-White Bridge} ($\sim$15~km, Neris river). Calm current, no rapids - safest beginner route in Vilnius. Start accessible by public transport, finish in the city center. Rental company handles kayak delivery and pickup. Passes Verkiai Park, Trinapolis Church, Vilnelė confluence, Gediminas Castle.
+
+\textbf{Trakai (Lake Galvė)} ($\sim$8~km). Scenic route around Trakai Castle, but $\sim$30~km from Vilnius - requires organized transport. Open lake poses wind risk for beginners.
+
+\textbf{Žeimena} ($\sim$20~km). Best scenery (Aukštaitija National Park), but $\sim$70~km from Vilnius - transport required. Has rapids requiring basic experience; 5-6~hrs is too long for beginners.
+
+\subsection{Selected Solution}
+
+A one-day kayaking trip on the \textbf{Neris river, route Ožkiniai (Verkiai district) - White Bridge} ($\sim$15~km, 3-4~hrs). This is the most popular beginner route in Vilnius. The rental company (e.g., Neries-baidarės.lt, tel.\ +370~630~60007) delivers kayaks to the start and picks them up at the finish. Cost is approximately 16-19~EUR per seat in a two-person kayak, including paddles, life vests, and a dry bag.
+
+Route landmarks: Verkiai Park $\to$ Trinapolis Church $\to$ Vilnelė confluence $\to$ Žirmūnai Bridge $\to$ Gediminas Castle $\to$ White Bridge. Emergency exit points can be found at every bridge.
+
+\section{Solution Scope}
+
+A successfully completed kayaking trip on the Neris river with $\geq$20 participants, without serious incidents. Strengthened inter-group socialization, organizational experience for the team, documented process for future events.
+
+\subsection{SMART Criteria}
+
+SMART criteria defined according to the Doran methodology:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{S} & A one-day kayaking trip on the Neris river, route Ožkiniai (Verkiai district) - White Bridge ($\sim$15~km, 3-4~hrs), for MIF 1st-3rd year students. \\
+\hline
+\textbf{M} & $\geq$20 participants (registration via Google Forms); each participant provided with a life vest; 1 first aid kit; $\geq$80\,\% of participants rate the event 4/5 or better in a survey; budget does not exceed 800~EUR. \\
+\hline
+\textbf{A} & Rental cost $\sim$16-19~EUR/person; 13 two-person kayaks needed for 25 participants; 5 organizers; total budget $\leq$800~EUR; route is easy - no rapids, no experience required. \\
+\hline
+\textbf{R} & In SA surveys, 72\,\% of MIF students want more informal events; the trip directly addresses the inter-group socialization gap. \\
+\hline
+\textbf{T} & Organizing duration: 9 weeks. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Acceptance Criteria}
+
+The project deliverable is considered accepted when all of the following conditions are met:
+
+\begin{enumerate}[nosep]
+    \item The trip takes place and all participants safely reach the finish point.
+    \item $\geq$20 students participate (confirmed by registration list).
+    \item No serious injuries or incidents requiring emergency services occur during the trip.
+    \item $\geq$80\,\% of participants rate the event 4 or 5 out of 5 in an anonymous survey (Google Forms).
+    \item Final expenses do not exceed the approved 800~EUR budget without a documented scope change.
+    \item Documentation (\enquote{playbook}) is prepared with the process, budget, and lessons learned for future organizers.
+\end{enumerate}
+
+\section{Users and Stakeholders}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Stakeholder} & \textbf{Description} & \textbf{Primary Interest} \\
+\hline
+Student participants & MIF 1st-3rd year students, 20-30 people. Most have no kayaking experience, limited budget. & Have fun outdoors, meet students from other groups. \\
+\hline
+Organizing team & 5 people - plan and participate themselves. & Gain event-organizing experience, successfully deliver the project. \\
+\hline
+Kayak rental company & Supplies kayaks, paddles, life vests, dry bags. & Clear participant count, confirmed date, payment on time. \\
+\hline
+Student Association (SA) & Can help with promotion and partial funding. & More informal events for students, positive feedback. \\
+\hline
+Lecturer & Project management course mentor/advisor. & High-quality student project meeting course requirements. \\
+\hline
+Other MIF students & Potential future participants. & Know about the event, opportunity to participate in the future. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Stakeholder Map}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    every node/.style={font=\small},
+    stake/.style={ellipse, draw, minimum width=2.2cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
+]
+% Axes
+\draw[->, thick] (0,0) -- (10.5,0) node[below right] {Interest};
+\draw[->, thick] (0,0) -- (0,8.5) node[above left, rotate=90, anchor=south] {Power};
+
+% Axis labels
+\node[below left] at (0,0) {Low};
+\node[below] at (10,0) {High};
+\node[left] at (0,8) {High};
+
+% Grid - dashed quadrant dividers
+\draw[dashed, gray!60] (5,0) -- (5,8.5);
+\draw[dashed, gray!60] (0,4) -- (10.5,4);
+
+% Light grid
+\foreach \x in {2.5,7.5} {
+    \draw[dotted, gray!40] (\x,0) -- (\x,8.5);
+}
+\foreach \y in {2,6} {
+    \draw[dotted, gray!40] (0,\y) -- (10.5,\y);
+}
+
+% Stakeholders (x=interest, y=power)
+% Organizing team: high power, high interest
+\node[stake, fill=green!30] at (8.5,7.2) {Organizing\\team};
+
+% SA: high power, medium-low interest
+\node[stake, fill=blue!25] at (3.5,6.0) {Student\\Association};
+
+% Lecturer: high power, low interest
+\node[stake, fill=blue!25] at (2.5,7.0) {Lecturer};
+
+% Student participants: low power, high interest
+\node[stake, fill=yellow!40] at (7.5,3.0) {Student\\participants};
+
+% Kayak rental company: low power, high interest
+\node[stake, fill=yellow!40] at (8.0,5.0) {Kayak rental\\company};
+
+% Other MIF students: low power, low interest
+\node[stake, fill=red!25] at (2.0,1.5) {Other MIF\\students};
+
+\end{tikzpicture}
+\caption{Stakeholder Power/Interest Map}
+\end{figure}
+
+\pagebreak
+\section{Organizational Structure}
+
+Since this is a small student project, the organizational structure is lightweight. The lecturer acts as mentor, SA as sponsor, Tomas K.\ manages the project, the four team members handle their respective areas, and the kayak rental company participates as an external supplier.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, draw, minimum width=3.2cm, minimum height=1.2cm, align=center, font=\small},
+    arr/.style={->, thick},
+    every node/.style={font=\small},
+]
+
+% Sponsor (top)
+\node[box] (sponsor) at (0,3) {Sponsor\\Student Association (SA)};
+
+% Project Manager (center)
+\node[box] (pm) at (0,0) {Project Manager\\Tomas K.};
+
+% Mentor (left)
+\node[box] (mentor) at (-5.5,0) {Mentor\\Lecturer};
+
+% Supplier (right)
+\node[box] (supplier) at (5.5,0) {Supplier\\Kayak rental company};
+
+% Team members (bottom)
+\node[box, minimum width=10cm] (team) at (0,-3) {Team members\\Lukas M. (logistics), Greta S. (finance), Matas P. (communications), Ieva R. (safety)};
+
+% Arrows
+\draw[arr] (sponsor) -- (pm);
+\draw[arr] (mentor) -- (pm);
+\draw[arr] (pm) -- (supplier);
+\draw[arr] (pm) -- (team);
+
+\end{tikzpicture}
+\caption{Organizational Structure}
+\end{figure}
+
+\section{Project Schedule}
+
+Duration: \textbf{9 weeks} (2026-03-16 - 2026-05-16). Buffer week (week 7) is reserved for catching up on delays using the critical chain method. Backup trip date - 05-23.
+
+\subsection{PERT Diagram}
+
+The PERT network below shows task dependencies, estimated effort (in person-hours), and earliest/latest start and finish dates. The \textbf{critical path} is highlighted in red.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.85, transform shape,
+    pert/.style={
+        rectangle, draw, thick, minimum width=4.3cm, minimum height=1.7cm,
+        inner sep=0pt, outer sep=0pt, font=\footnotesize
+    },
+    crit/.style={pert, draw=red, very thick},
+    arr/.style={->, thick, >=stealth},
+    critarr/.style={arr, red, very thick},
+    every node/.style={font=\footnotesize},
+    node distance=1cm and 1.5cm,
+]
+
+% --- Nodes (top-down layout) ---
+% Critical path runs vertically in the center: A1 -> A3 -> A4 -> A6 -> A7 -> A8 -> A9
+% Non-critical parallel tasks on the right: A2 (parallel to A3), A5 (parallel to A6)
+
+% A1 - Kick-off (critical)
+\node[crit] (A1) at (0,0) {
+    \begin{tabular}{c|c|c}
+    03/16 & 8\,h & 03/22 \\ \hline
+    \multicolumn{3}{c}{\textbf{A1: Kick-off}} \\ \hline
+    03/16 & 0 & 03/22
+    \end{tabular}
+};
+
+% A3 - Promotion & form (critical, 2 weeks)
+\node[crit] (A3) at (0,-3) {
+    \begin{tabular}{c|c|c}
+    03/23 & 6\,h & 04/05 \\ \hline
+    \multicolumn{3}{c}{\textbf{A3: Promotion \& form}} \\ \hline
+    03/23 & 0 & 04/05
+    \end{tabular}
+};
+
+% A2 - Route & Budget (non-critical, parallel to A3)
+\node[pert] (A2) at (7,-3) {
+    \begin{tabular}{c|c|c}
+    03/23 & 12\,h & 03/29 \\ \hline
+    \multicolumn{3}{c}{\textbf{A2: Route \& budget}} \\ \hline
+    03/30 & 1\,wk & 04/05
+    \end{tabular}
+};
+
+% A4 - Registration, SA, contract (critical)
+\node[crit] (A4) at (0,-6) {
+    \begin{tabular}{c|c|c}
+    04/06 & 10\,h & 04/12 \\ \hline
+    \multicolumn{3}{c}{\textbf{A4: Reg., SA, contract}} \\ \hline
+    04/06 & 0 & 04/12
+    \end{tabular}
+};
+
+% A6 - Fee collection (critical, 2 weeks)
+\node[crit] (A6) at (0,-9) {
+    \begin{tabular}{c|c|c}
+    04/13 & 6\,h & 04/26 \\ \hline
+    \multicolumn{3}{c}{\textbf{A6: Fee collection}} \\ \hline
+    04/13 & 0 & 04/26
+    \end{tabular}
+};
+
+% A5 - Scouting & safety (non-critical, parallel to A6)
+\node[pert] (A5) at (7,-9) {
+    \begin{tabular}{c|c|c}
+    04/13 & 8\,h & 04/19 \\ \hline
+    \multicolumn{3}{c}{\textbf{A5: Scouting \& safety}} \\ \hline
+    04/20 & 1\,wk & 04/26
+    \end{tabular}
+};
+
+% A7 - Buffer week (critical)
+\node[crit, dashed] (A7) at (0,-12) {
+    \begin{tabular}{c|c|c}
+    04/27 & 0\,h & 05/03 \\ \hline
+    \multicolumn{3}{c}{\textbf{A7: Buffer week}} \\ \hline
+    04/27 & 0 & 05/03
+    \end{tabular}
+};
+
+% A8 - Final roster & info (critical)
+\node[crit] (A8) at (0,-15) {
+    \begin{tabular}{c|c|c}
+    05/04 & 10\,h & 05/10 \\ \hline
+    \multicolumn{3}{c}{\textbf{A8: Final roster \& info}} \\ \hline
+    05/04 & 0 & 05/10
+    \end{tabular}
+};
+
+% A9 - Trip day (critical)
+\node[crit] (A9) at (0,-18) {
+    \begin{tabular}{c|c|c}
+    05/11 & 16\,h & 05/16 \\ \hline
+    \multicolumn{3}{c}{\textbf{A9: Trip day}} \\ \hline
+    05/11 & 0 & 05/16
+    \end{tabular}
+};
+
+% --- Arrows ---
+% Critical path: A1 -> A3 -> A4 -> A6 -> A7 -> A8 -> A9
+\draw[critarr] (A1) -- (A3);
+\draw[critarr] (A3) -- (A4);
+\draw[critarr] (A4) -- (A6);
+\draw[critarr] (A6) -- (A7);
+\draw[critarr] (A7) -- (A8);
+\draw[critarr] (A8) -- (A9);
+
+% Non-critical parallel paths
+\draw[arr] (A1) -- (A2);       % A1 -> A2 (parallel to A3)
+\draw[arr] (A2) -- (A4);       % A2 -> A4 (joins critical path)
+\draw[arr] (A4) -- (A5);       % A4 -> A5 (parallel to A6)
+\draw[arr] (A5) -- (A7);       % A5 -> A7 (joins critical path)
+
+\end{tikzpicture}
+\caption{PERT Network Diagram (critical path in red)}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|c|c|c|c|X|c|c|c|}
+\hline
+\textbf{ID} & \textbf{ES} & \textbf{Effort} & \textbf{EF} & \textbf{Activity} & \textbf{LS} & \textbf{Slack} & \textbf{LF} \\
+\hline
+A1 & 03/16 & 8\,h  & 03/22 & Kick-off, roles, channels        & 03/16 & 0      & 03/22 \\
+\hline
+A2 & 03/23 & 12\,h & 03/29 & Route details, draft budget       & 03/30 & 1\,wk  & 04/05 \\
+\hline
+A3 & 03/23 & 6\,h  & 04/05 & Promotion \& registration form    & 03/23 & 0      & 04/05 \\
+\hline
+A4 & 04/06 & 10\,h & 04/12 & Early bird, SA app., contract     & 04/06 & 0      & 04/12 \\
+\hline
+A5 & 04/13 & 8\,h  & 04/19 & Route scouting \& safety plan     & 04/20 & 1\,wk  & 04/26 \\
+\hline
+A6 & 04/13 & 6\,h  & 04/26 & Registration review, fees         & 04/13 & 0      & 04/26 \\
+\hline
+A7 & 04/27 & 0\,h  & 05/03 & Buffer week                       & 04/27 & 0      & 05/03 \\
+\hline
+A8 & 05/04 & 10\,h & 05/10 & Final roster, budget, info pack   & 05/04 & 0      & 05/10 \\
+\hline
+A9 & 05/11 & 16\,h & 05/16 & Final checks \& trip day          & 05/11 & 0      & 05/16 \\
+\hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{76\,h} & & & & & \\
+\hline
+\end{tabularx}
+\caption{PERT Activity Summary}
+\end{table}
+
+\subsection{Gantt Chart}
+
+\begin{figure}[H]
+\centering
+\begin{ganttchart}[
+    x unit=1.5cm,
+    y unit title=0.9cm,
+    y unit chart=0.9cm,
+    hgrid,
+    vgrid,
+    title height=1,
+    bar height=0.6,
+    bar/.append style={fill=blue!30},
+    bar label font=\scriptsize,
+    title label font=\scriptsize,
+    milestone label font=\scriptsize\bfseries,
+    group label font=\scriptsize\bfseries,
+]{1}{9}
+\gantttitle{Weeks}{9} \\
+\gantttitlelist{1,...,9}{1} \\
+
+\ganttgroup{Planning}{1}{4} \\
+\ganttbar{A1: Kick-off, roles}{1}{1} \\
+\ganttbar[bar/.append style={fill=blue!30}]{A2: Route \& budget}{2}{2} \\
+\ganttbar[bar/.append style={fill=red!30}]{A3: Promotion \& form}{2}{3} \\
+\ganttbar{A4: Reg., SA, contract}{4}{4} \\
+
+\ganttgroup{Preparation}{5}{7} \\
+\ganttbar[bar/.append style={fill=blue!30}]{A5: Scouting \& safety}{5}{5} \\
+\ganttbar[bar/.append style={fill=red!30}]{A6: Fee collection}{5}{6} \\
+\ganttbar[bar/.append style={fill=yellow!40}]{A7: Buffer week}{7}{7} \\
+
+\ganttgroup{Execution}{8}{9} \\
+\ganttbar{A8: Final roster \& info}{8}{8} \\
+\ganttbar{A9: Final checks \& trip}{9}{9} \\
+
+\ganttmilestone{TRIP DAY}{9}
+\end{ganttchart}
+\caption{Project Gantt Chart (9 weeks)}
+\end{figure}
+
+\section{Current and Future Situation}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|X|c|c|l|}
+\hline
+\textbf{Metric} & \textbf{Now} & \textbf{After Project} & \textbf{Measurement} \\
+\hline
+Outdoor events this semester & 0 & 1 & Fact \\
+\hline
+Number of participants & 0 & $\geq$20 & Registration \\
+\hline
+Satisfaction & - & $\geq$80\,\% & Google Forms \\
+\hline
+Inter-group socialization & Weak & Strengthened & Survey (question about new contacts) \\
+\hline
+Organizing experience & 0 events & 1 full event & Retrospective \\
+\hline
+Documentation for the future & None & 1 document & \enquote{Playbook} for next time \\
+\hline
+Likelihood of a similar event next year & Low & High & Team assessment \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Project Scope}
+
+\subsection{What Is and Is Not in Scope}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+\textbf{In scope} & \textbf{Out of scope} \\
+\hline
+Route planning, scouting, and safety plan. & Overnight stays or multi-day trips. \\
+\hline
+Rental of kayaks, paddles, and life vests. & Participant insurance (each person is responsible for themselves; they sign a consent form). \\
+\hline
+Participant registration, fee collection, and communication. & Individual transport to the start point (participants use public transport). \\
+\hline
+Safety briefing before the start, first aid kit. & Meals en route (only water and snacks in kayaks). \\
+\hline
+Picnic at the finish point (food, water, snacks). & Professional photographer or video recording. \\
+\hline
+Post-event participant survey (Google Forms). & \\
+\hline
+Preparation of documentation (\enquote{playbook}) for future organizers. & \\
+\hline
+SA funding application and promotion. & \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Team Roles and Members}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Member} & \textbf{Role} & \textbf{Responsibilities} \\
+\hline
+Tomas K. & Project Manager & Plan oversight, deadlines, decisions, status reviews. \\
+\hline
+Lukas M. & Logistics & Route, transport, rental company, scouting. \\
+\hline
+Greta S. & Finance & Budget, fee collection, SA application, reports. \\
+\hline
+Matas P. & Communications & Promotion, registration, participant updates, survey. \\
+\hline
+Ieva R. & Safety / Operations & Life vests, briefing, first aid, weather contingency plan. \\
+\hline
+Rental company & Supplier & Kayak, paddle, and life vest delivery and pickup. \\
+\hline
+SA & Sponsor & Partial funding, promotional channels. \\
+\hline
+Lecturer & Mentor & Advice, ensuring course requirements are met. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Project Management Scheme}
+
+\begin{itemize}[nosep]
+    \item The sponsor (SA) approves the baseline scope, budget, and key decisions no later than 2026-04-12.
+    \item The project manager updates the schedule, registration status, risks, and decisions every Monday from 2026-03-16 until the trip day.
+    \item Route scouting and fee collection start after SA approval (2026-04-12), and the organizing team completes all preparations between 2026-05-04 and 2026-05-16.
+    \item Any change exceeding 50~EUR or any delay that threatens the 2026-05-16 trip date requires project manager approval on the same business day.
+    \item Final checks and trip execution take place on 2026-05-16 after the participant roster is confirmed and safety plan is finalized.
+\end{itemize}
+
+\subsection{Communication Plan}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Channel} & \textbf{Frequency} & \textbf{Purpose} \\
+\hline
+Messenger group & Daily & Quick questions, operational updates. \\
+\hline
+Discord call & Every Mon., 20:00 & Weekly status (15 min), decisions. \\
+\hline
+Google Drive & Ongoing & Documents, budget, registration lists. \\
+\hline
+Email & As needed & Official communication with rental company, SA, lecturer. \\
+\hline
+In-person meeting & 03/16, 04/13, 05/16 & Kick-off, scouting, trip day. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\pagebreak
+\section{Key Risks and Mitigation}
+
+Risks are managed proactively: identified in advance, assessed on probability (1-5) and impact (1-5) scales, and reviewed weekly.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|l|c|c|c|X|}
+\hline
+\textbf{Risk} & \textbf{Prob.} & \textbf{Imp.} & \textbf{Score} & \textbf{Preventive Action} \\
+\hline
+R1: Bad weather & 3 & 4 & 12 & Backup date (05-23). Decision made 3 days prior based on weather forecast. \\
+\hline
+R2: Participant injury & 2 & 5 & 10 & First aid kit; safety briefing; consent form; emergency number on hand. \\
+\hline
+R3: Low turnout & 2 & 4 & 8 & Promotion starts 7 weeks early; \enquote{early bird} pricing; personal invitations via group representatives. \\
+\hline
+R4: Rental cancels & 1 & 5 & 5 & Agreements with 2 companies (primary + backup). \\
+\hline
+R5: Budget overrun & 3 & 2 & 6 & 15\,\% buffer; fees collected in advance; fixed price with rental company. \\
+\hline
+R6: Team member dropout & 2 & 3 & 6 & All work documented on Drive; tasks reassigned within 2 days. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Risk Priority Matrix}
+
+Visual risk matrix by probability and impact:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\diagbox{\textbf{Prob.}}{\textbf{Imp.}} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} \\
+\hline
+\textbf{5} & \cellcolor{riskmed}5 & \cellcolor{riskhigh}10 & \cellcolor{riskhigh}15 & \cellcolor{riskhigh}20 & \cellcolor{riskhigh}25 \\
+\hline
+\textbf{4} & \cellcolor{risklow}4 & \cellcolor{riskmed}8 & \cellcolor{riskhigh}12 & \cellcolor{riskhigh}16 & \cellcolor{riskhigh}20 \\
+\hline
+\textbf{3} & \cellcolor{risklow}3 & \cellcolor{riskmed}\textbf{R5}\,(6) & \cellcolor{riskmed}9 & \cellcolor{riskhigh}\textbf{R1}\,(12) & \cellcolor{riskhigh}15 \\
+\hline
+\textbf{2} & \cellcolor{risklow}2 & \cellcolor{risklow}4 & \cellcolor{riskmed}\textbf{R6}\,(6) & \cellcolor{riskmed}\textbf{R3}\,(8) & \cellcolor{riskhigh}\textbf{R2}\,(10) \\
+\hline
+\textbf{1} & \cellcolor{risklow}1 & \cellcolor{risklow}2 & \cellcolor{risklow}3 & \cellcolor{risklow}4 & \cellcolor{riskmed}\textbf{R4}\,(5) \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{itemize}[nosep]
+    \item \colorbox{riskhigh}{Red} - high risk (score $\geq$10): R1, R2 - preventive plan required.
+    \item \colorbox{riskmed}{Yellow} - medium risk (5-9): R3, R4, R5, R6 - monitor and maintain contingency plan.
+    \item \colorbox{risklow}{Green} - low risk ($\leq$4): no special action required.
+\end{itemize}
+
+\section{Priority Matrix}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|c|c|c|X|}
+\hline
+\textbf{Parameter} & \textbf{Fixed} & \textbf{Optimize} & \textbf{Flexible} & \textbf{Justification} \\
+\hline
+Cost (budget) & X & & & 800~EUR ceiling; students cannot pay more. \\
+\hline
+Time (date) & & X & & Primary date 05-16, backup 05-23. We optimize to deliver on time. \\
+\hline
+Scope & & & X & Participant count can drop to 15; picnic can be simplified. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Budget}
+
+Calculated for \textbf{25 participants} (20 participants + 5 organizers).
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|X|c|c|c|}
+\hline
+\textbf{Category} & \textbf{Qty} & \textbf{Unit Price} & \textbf{Total} \\
+\hline
+Kayak rental (2-person, 4-5 hrs) & 13 & 35~EUR & 455~EUR \\
+\hline
+First aid kit & 1 & 25~EUR & 25~EUR \\
+\hline
+Posters (printing) & 20 & 0.50~EUR & 10~EUR \\
+\hline
+Food (finish-line picnic) & 25 ppl & 3~EUR & 75~EUR \\
+\hline
+Water, snacks & 1 set & 20~EUR & 20~EUR \\
+\hline
+Miscellaneous (bags, tape) & 1 set & 15~EUR & 15~EUR \\
+\hline
+Organizer compensation (5 $\times$ 18~EUR) & 5 & 18~EUR & 90~EUR \\
+\hline
+\textbf{Total before buffer} & & & \textbf{690~EUR} \\
+\hline
+\textbf{Buffer (15\,\%)} & & & \textbf{104~EUR} \\
+\hline
+\textbf{GRAND TOTAL} & & & \textbf{794~EUR} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Organizer compensation:} The 5 organizers do not pay the participation fee (15~EUR) and their food is covered (3~EUR), totaling 18~EUR $\times$ 5 = 90~EUR.
+
+\textbf{Revenue:} Participant fees 20 $\times$ 15~EUR = 300~EUR; SA grant $\sim$200~EUR; organizer reserve $\sim$294~EUR. If SA does not approve, the participant fee increases to 20~EUR (20 $\times$ 20 = 400~EUR), reducing the organizer reserve to $\sim$194~EUR.
+
+
+\end{document}

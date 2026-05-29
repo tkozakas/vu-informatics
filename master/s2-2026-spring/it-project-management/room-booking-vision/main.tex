@@ -1,0 +1,672 @@
+\documentclass[english]{VUMIFTemplateClass}
+
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{verbatim}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{pgfgantt}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{diagbox}
+\usepackage{tikz}
+
+\usepackage{titlesec}
+\newcommand{\sectionbreak}{\clearpage}
+
+% Colors for the risk matrix
+\definecolor{risklow}{HTML}{C6EFCE}
+\definecolor{riskmed}{HTML}{FFEB9C}
+\definecolor{riskhigh}{HTML}{FFC7CE}
+
+\studijuprograma{Informatics}
+\darbotipas{Project Vision}
+\darbopavadinimas{Meeting-Room Booking and Hot-Desking System for a Company}
+\autorius{Tomas Kozakas, Informatics Group 1}
+
+
+\begin{document}
+\selectlanguage{english}
+
+\onehalfspacing
+\input{titulinis}
+
+\selectlanguage{english}
+\singlespacing
+
+\tableofcontents
+\onehalfspacing
+
+\section{Goal}
+
+To roll out a meeting-room booking and hot-desk reservation system for a $\sim$60-employee hybrid-work company so that rooms and desks can be booked from calendar and mobile, occupancy is visible in real time, delivered within 9 weeks and a total budget not exceeding 800~EUR.
+
+\subsection{Motivation}
+
+With hybrid work, the office has fewer desks (40) than employees (60), and the 5 meeting rooms suffer from double-bookings and ghost reservations. Employees walk floor-to-floor looking for free space, managers cannot plan in-office days reliably, and the office manager handles roughly 10 booking-related complaints per week. An internal survey showed 68\,\% of staff are dissatisfied with how meeting space is allocated, yet no centralized tool is in place.
+
+\subsection{Situation Before the Project}
+
+Before the project, rooms are booked ad-hoc in Google Calendar with frequent conflicts, and desks are claimed informally via Slack messages each morning or by the policy who sat on that place first. There is no occupancy data, no automatic no-show release.
+
+\subsection{Situation After the Project}
+
+After the project, all rooms and desks are managed in a single booking application (web + mobile + room-door displays), two-way synchronized with Google Workspace. No-show bookings are auto-released after 10 minutes, the office manager has weekly occupancy reports, and the IT team has a documented runbook so the system can be maintained and extended without the original project team.
+
+\section{Project Implementation Concept}
+
+\subsection{Comparison of Alternatives}
+
+We evaluated 3 tooling options using a weighted scoring method. The rating scale is 1-5, where 5 is best, the weights 1-3:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|c|c|c|c|}
+\hline
+\textbf{Criterion} & \textbf{Weight} & \textbf{Robin (SaaS)} & \textbf{Joan (SaaS)} & \textbf{Self-hosted OSS} \\
+\hline
+Feature fit (rooms + desks + map) & 3 & 5 (15) & 4 (12) & 3 (9)  \\
+\hline
+Google Workspace integration      & 3 & 5 (15) & 4 (12) & 2 (6)  \\
+\hline
+Time-to-deploy                    & 2 & 5 (10) & 4 (8)  & 2 (4)  \\
+\hline
+Cost (12-mo TCO, 60 users)        & 2 & 3 (6)  & 3 (6)  & 5 (10) \\
+\hline
+Maintainability for small IT team & 1 & 5 (5)  & 4 (4)  & 2 (2)  \\
+\hline
+\textbf{Total}                    &   & \textbf{51} & \textbf{42} & \textbf{31} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Robin (SaaS).} Mature product covering rooms, desks, and floor maps in one place. Native two-way Google Calendar sync, mobile apps included, fastest time-to-value. Paid plan, but predictable per-seat cost.
+
+\textbf{Joan (SaaS).} Strong room-display offering and can run on our existing Android tablets at no hardware cost. However, hot-desk booking and floor-map features are weaker than Robin's, and Joan's free tier covers rooms only - desks would still need a paid plan or a separate tool, splitting the user experience across two systems.
+
+\textbf{Self-hosted OSS} (e.g., Seatti-style or in-house build). Lowest recurring cost but high engineering and maintenance load, no out-of-the-box Google Workspace integration, and a much longer time-to-deploy than the 9-week window allows.
+
+\subsection{Selected Solution}
+
+\textbf{Robin (SaaS)}, deployed for all 5 meeting rooms and all 40 hot-desks, with two-way Google Calendar sync via the existing Google Workspace tenant. Two re-used Android tablets, wall-mounted at the two most-used meeting rooms, act as room-door displays. Auto-release of no-show bookings is configured at 10 minutes. Floor map is uploaded once and maintained by the office manager. The paid tier is funded for the first 2 months from the project budget. A backup plan using Joan's free tier for rooms only (with Google Calendar handling desks) is documented in case pricing changes.
+
+\section{Solution Scope}
+
+A successfully deployed booking system with all rooms and desks managed centrally, $\geq$80\,\% of room bookings flowing through the new tool, and a documented handover to the IT team.
+
+\subsection{SMART Criteria}
+
+SMART criteria defined according to the Doran methodology:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{S} & Robin deployed for 5 meeting rooms and 40 hot-desks, rolled out to all 60 employees, with 2 wall-mounted room displays and Google Workspace SSO + calendar sync. \\
+\hline
+\textbf{M} & $\geq$80\,\% of room bookings made through Robin in the first month after launch, double-bookings reduced from $\sim$10/week to $\leq$1/week, no-show auto-release configured (10 min), $\geq$70\,\% weekly active users, budget $\leq$800~EUR. \\
+\hline
+\textbf{A} & 5-person delivery team, existing Google Workspace tenant, 2 re-used Android tablets, office Wi-Fi already in place, Robin trial extendable to paid tier within budget. \\
+\hline
+\textbf{R} & Directly addresses the recurring \enquote{no free room} complaint (68\,\% dissatisfaction in the latest pulse survey) and supplies the occupancy data the facilities team needs for the upcoming office-redesign decision. \\
+\hline
+\textbf{T} & Delivery duration: 9 weeks. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Acceptance Criteria}
+
+The project deliverable is considered accepted when all of the following conditions are met:
+
+\begin{enumerate}[nosep]
+    \item All 5 meeting rooms and all 40 hot-desks are bookable in Robin and visible on the floor map.
+    \item Two-way Google Calendar sync is verified for $\geq$10 test users without conflicts over a 1-week period.
+    \item $\geq$48 of 60 employees have signed in to Robin at least once within 2 weeks of launch.
+    \item Auto-release of no-show bookings works in production, validated against at least 3 test scenarios.
+    \item Final expenses do not exceed the approved 800~EUR budget without a documented scope change.
+    \item Admin runbook and a 1-page user guide are published on the company wiki.
+\end{enumerate}
+
+\section{Users and Stakeholders}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Stakeholder} & \textbf{Description} & \textbf{Primary Interest} \\
+\hline
+Employees & 60 staff, mix of fully in-office and hybrid. Daily users of rooms and desks. & Easy booking, no double-bookings, see who is in the office. \\
+\hline
+Office manager & Owns rooms, desks, and facilities operations. & Less manual mediation, real occupancy data, weekly reports. \\
+\hline
+Project team & 5 people - plan, deploy, configure, train, hand over. & Successful, low-maintenance rollout and documented system. \\
+\hline
+Robin (vendor) & SaaS supplier of the booking platform. & Active paid account, on-time payment, opportunity to expand. \\
+\hline
+HR & Owns the hybrid-work policy. & Compliance with office-day rules, anonymized headcount data. \\
+\hline
+CTO (sponsor) & Approves budget and scope, owns IT investment decisions. & Predictable cost, measurable productivity gain. \\
+\hline
+Facilities / landlord & Building and access management. & Wi-Fi and power for displays, no structural changes. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Stakeholder Map}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    every node/.style={font=\small},
+    stake/.style={ellipse, draw, minimum width=2.2cm, minimum height=1.1cm, align=center, font=\scriptsize\bfseries},
+]
+% Axes
+\draw[->, thick] (0,0) -- (10.5,0) node[below right] {Interest};
+\draw[->, thick] (0,0) -- (0,8.5) node[above left, rotate=90, anchor=south] {Power};
+
+% Axis labels
+\node[below left] at (0,0) {Low};
+\node[below] at (10,0) {High};
+\node[left] at (0,8) {High};
+
+% Grid - dashed quadrant dividers
+\draw[dashed, gray!60] (5,0) -- (5,8.5);
+\draw[dashed, gray!60] (0,4) -- (10.5,4);
+
+% Light grid
+\foreach \x in {2.5,7.5} {
+    \draw[dotted, gray!40] (\x,0) -- (\x,8.5);
+}
+\foreach \y in {2,6} {
+    \draw[dotted, gray!40] (0,\y) -- (10.5,\y);
+}
+
+% Stakeholders (x=interest, y=power)
+% CTO: high power, high interest
+\node[stake, fill=green!30] at (7.8,7.4) {CTO\\(sponsor)};
+
+% Office manager: high power, high interest
+\node[stake, fill=green!30] at (8.8,6.2) {Office\\manager};
+
+% HR: high power, low interest
+\node[stake, fill=blue!25] at (2.8,6.5) {HR};
+
+% Facilities: high power, low interest
+\node[stake, fill=blue!25] at (3.8,5.0) {Facilities\\/ landlord};
+
+% Employees: low power, high interest
+\node[stake, fill=yellow!40] at (8.2,3.0) {Employees};
+
+% Robin vendor: low power, high interest
+\node[stake, fill=yellow!40] at (7.5,1.8) {Robin\\(vendor)};
+
+% Project team: medium power, high interest
+\node[stake, fill=green!30] at (6.0,4.8) {Project\\team};
+
+\end{tikzpicture}
+\caption{Stakeholder Power/Interest Map}
+\end{figure}
+
+\pagebreak
+\section{Organizational Structure}
+
+The project uses a lightweight structure suited to a small internal IT rollout. The Head of IT acts as mentor, the CTO as sponsor, Tomas K.\ manages the project, the four team members own their respective areas, and Robin participates as an external SaaS supplier.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, draw, minimum width=3.2cm, minimum height=1.2cm, align=center, font=\small},
+    arr/.style={->, thick},
+    every node/.style={font=\small},
+]
+
+% Sponsor (top)
+\node[box] (sponsor) at (0,3) {Sponsor\\CTO};
+
+% Project Manager (center)
+\node[box] (pm) at (0,0) {Project Manager\\Tomas K.};
+
+% Mentor (left)
+\node[box] (mentor) at (-5.5,0) {Mentor\\Head of IT};
+
+% Supplier (right)
+\node[box] (supplier) at (5.5,0) {Supplier\\Robin (SaaS)};
+
+% Team members (bottom)
+\node[box, minimum width=10cm] (team) at (0,-3) {Team members\\Lukas M. (integrations), Greta S. (finance / vendor), Matas P. (communications / training), Ieva R. (rollout / support)};
+
+% Arrows
+\draw[arr] (sponsor) -- (pm);
+\draw[arr] (mentor) -- (pm);
+\draw[arr] (pm) -- (supplier);
+\draw[arr] (pm) -- (team);
+
+\end{tikzpicture}
+\caption{Organizational Structure}
+\end{figure}
+
+\section{Project Schedule}
+
+Duration: \textbf{9 weeks} (2026-03-16 - 2026-05-16). Buffer week (week 7) is reserved for catching up on delays using the critical chain method. Backup go-live date - 05-23.
+
+\subsection{PERT Diagram}
+
+The PERT network below shows task dependencies, estimated effort (in person-hours), and earliest/latest start and finish dates. The \textbf{critical path} is highlighted in red.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.85, transform shape,
+    pert/.style={
+        rectangle, draw, thick, minimum width=4.3cm, minimum height=1.7cm,
+        inner sep=0pt, outer sep=0pt, font=\footnotesize
+    },
+    crit/.style={pert, draw=red, very thick},
+    arr/.style={->, thick, >=stealth},
+    critarr/.style={arr, red, very thick},
+    every node/.style={font=\footnotesize},
+    node distance=1cm and 1.5cm,
+]
+
+% --- Nodes (top-down layout) ---
+% Critical path runs vertically in the center: A1 -> A3 -> A4 -> A6 -> A7 -> A8 -> A9
+% Non-critical parallel tasks on the right: A2 (parallel to A3), A5 (parallel to A6)
+
+% A1 - Kick-off (critical)
+\node[crit] (A1) at (0,0) {
+    \begin{tabular}{c|c|c}
+    03/16 & 8\,h & 03/22 \\ \hline
+    \multicolumn{3}{c}{\textbf{A1: Plan \& align team}} \\ \hline
+    03/16 & 0 & 03/22
+    \end{tabular}
+};
+
+% A3 - Tenant + SSO + sync (critical, 2 weeks)
+\node[crit] (A3) at (0,-3) {
+    \begin{tabular}{c|c|c}
+    03/23 & 10\,h & 04/05 \\ \hline
+    \multicolumn{3}{c}{\textbf{A3: Set up Robin \& Google sync}} \\ \hline
+    03/23 & 0 & 04/05
+    \end{tabular}
+};
+
+% A2 - Vendor contract / DPA (non-critical, parallel to A3)
+\node[pert] (A2) at (7,-3) {
+    \begin{tabular}{c|c|c}
+    03/23 & 12\,h & 03/29 \\ \hline
+    \multicolumn{3}{c}{\textbf{A2: Sign contract with Robin}} \\ \hline
+    03/30 & 1\,wk & 04/05
+    \end{tabular}
+};
+
+% A4 - Floor map, rooms & desks modelled (critical)
+\node[crit] (A4) at (0,-6) {
+    \begin{tabular}{c|c|c}
+    04/06 & 10\,h & 04/12 \\ \hline
+    \multicolumn{3}{c}{\textbf{A4: Configure rooms, desks \& rules}} \\ \hline
+    04/06 & 0 & 04/12
+    \end{tabular}
+};
+
+% A6 - Pilot with one team (critical, 2 weeks)
+\node[crit] (A6) at (0,-9) {
+    \begin{tabular}{c|c|c}
+    04/13 & 6\,h & 04/26 \\ \hline
+    \multicolumn{3}{c}{\textbf{A6: Run pilot \& collect feedback}} \\ \hline
+    04/13 & 0 & 04/26
+    \end{tabular}
+};
+
+% A5 - Room-display tablets (non-critical, parallel to A6)
+\node[pert] (A5) at (7,-9) {
+    \begin{tabular}{c|c|c}
+    04/13 & 8\,h & 04/19 \\ \hline
+    \multicolumn{3}{c}{\textbf{A5: Install room tablets}} \\ \hline
+    04/20 & 1\,wk & 04/26
+    \end{tabular}
+};
+
+% A7 - Buffer week (critical)
+\node[crit, dashed] (A7) at (0,-12) {
+    \begin{tabular}{c|c|c}
+    04/27 & 0\,h & 05/03 \\ \hline
+    \multicolumn{3}{c}{\textbf{A7: Buffer for slippage}} \\ \hline
+    04/27 & 0 & 05/03
+    \end{tabular}
+};
+
+% A8 - Training, comms, runbook (critical)
+\node[crit] (A8) at (0,-15) {
+    \begin{tabular}{c|c|c}
+    05/04 & 10\,h & 05/10 \\ \hline
+    \multicolumn{3}{c}{\textbf{A8: Train users \& write runbook}} \\ \hline
+    05/04 & 0 & 05/10
+    \end{tabular}
+};
+
+% A9 - Go-live & hypercare (critical)
+\node[crit] (A9) at (0,-18) {
+    \begin{tabular}{c|c|c}
+    05/11 & 16\,h & 05/16 \\ \hline
+    \multicolumn{3}{c}{\textbf{A9: Launch \& support users}} \\ \hline
+    05/11 & 0 & 05/16
+    \end{tabular}
+};
+
+% --- Arrows ---
+% Critical path: A1 -> A3 -> A4 -> A6 -> A7 -> A8 -> A9
+\draw[critarr] (A1) -- (A3);
+\draw[critarr] (A3) -- (A4);
+\draw[critarr] (A4) -- (A6);
+\draw[critarr] (A6) -- (A7);
+\draw[critarr] (A7) -- (A8);
+\draw[critarr] (A8) -- (A9);
+
+% Non-critical parallel paths
+\draw[arr] (A1) -- (A2);       % A1 -> A2 (parallel to A3)
+\draw[arr] (A2) -- (A4);       % A2 -> A4 (joins critical path)
+\draw[arr] (A4) -- (A5);       % A4 -> A5 (parallel to A6)
+\draw[arr] (A5) -- (A7);       % A5 -> A7 (joins critical path)
+
+\end{tikzpicture}
+\caption{PERT Network Diagram (critical path in red)}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|c|c|c|c|X|c|c|c|}
+\hline
+\textbf{ID} & \textbf{ES} & \textbf{Effort} & \textbf{EF} & \textbf{Activity} & \textbf{LS} & \textbf{Slack} & \textbf{LF} \\
+\hline
+A1 & 03/16 & 8\,h  & 03/22 & Plan \& align team                         & 03/16 & 0      & 03/22 \\
+\hline
+A2 & 03/23 & 12\,h & 03/29 & Sign contract with Robin                   & 03/30 & 1\,wk  & 04/05 \\
+\hline
+A3 & 03/23 & 10\,h & 04/05 & Set up Robin \& Google sync                & 03/23 & 0      & 04/05 \\
+\hline
+A4 & 04/06 & 10\,h & 04/12 & Configure rooms, desks \& rules            & 04/06 & 0      & 04/12 \\
+\hline
+A5 & 04/13 & 8\,h  & 04/19 & Install room tablets                       & 04/20 & 1\,wk  & 04/26 \\
+\hline
+A6 & 04/13 & 6\,h  & 04/26 & Run pilot \& collect feedback              & 04/13 & 0      & 04/26 \\
+\hline
+A7 & 04/27 & 0\,h  & 05/03 & Buffer for slippage                        & 04/27 & 0      & 05/03 \\
+\hline
+A8 & 05/04 & 10\,h & 05/10 & Train users \& write runbook               & 05/04 & 0      & 05/10 \\
+\hline
+A9 & 05/11 & 16\,h & 05/16 & Launch \& support users                    & 05/11 & 0      & 05/16 \\
+\hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{80\,h} & & & & & \\
+\hline
+\end{tabularx}
+\caption{PERT Activity Summary}
+\end{table}
+
+\subsection{Gantt Chart}
+
+\begin{figure}[H]
+\centering
+\begin{ganttchart}[
+    x unit=1.5cm,
+    y unit title=0.9cm,
+    y unit chart=0.9cm,
+    hgrid,
+    vgrid,
+    title height=1,
+    bar height=0.6,
+    bar/.append style={fill=blue!30},
+    bar label font=\scriptsize,
+    title label font=\scriptsize,
+    milestone label font=\scriptsize\bfseries,
+    group label font=\scriptsize\bfseries,
+]{1}{9}
+\gantttitle{Weeks}{9} \\
+\gantttitlelist{1,...,9}{1} \\
+
+\ganttgroup{Planning}{1}{4} \\
+\ganttbar{A1: Plan \& align team}{1}{1} \\
+\ganttbar[bar/.append style={fill=blue!30}]{A2: Sign contract with Robin}{2}{2} \\
+\ganttbar[bar/.append style={fill=red!30}]{A3: Set up Robin \& Google sync}{2}{3} \\
+\ganttbar{A4: Configure rooms, desks \& rules}{4}{4} \\
+
+\ganttgroup{Preparation}{5}{7} \\
+\ganttbar[bar/.append style={fill=blue!30}]{A5: Install room tablets}{5}{5} \\
+\ganttbar[bar/.append style={fill=red!30}]{A6: Run pilot \& collect feedback}{5}{6} \\
+\ganttbar[bar/.append style={fill=yellow!40}]{A7: Buffer for slippage}{7}{7} \\
+
+\ganttgroup{Execution}{8}{9} \\
+\ganttbar{A8: Train users \& write runbook}{8}{8} \\
+\ganttbar{A9: Launch \& support users}{9}{9} \\
+
+\ganttmilestone{GO-LIVE}{9}
+\end{ganttchart}
+\caption{Project Gantt Chart (9 weeks)}
+\end{figure}
+
+\section{Current and Future Situation}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|X|c|c|l|}
+\hline
+\textbf{Metric} & \textbf{Now} & \textbf{After Project} & \textbf{Measurement} \\
+\hline
+Double-bookings per week & $\sim$10 & $\leq$1 & Office-manager log / Robin report \\
+\hline
+Avg.\ time to find a free room & $\sim$5 min & $<$30 s & Pre/post survey \\
+\hline
+Desk-utilisation visibility & None & Weekly report & Robin analytics \\
+\hline
+No-show release & Manual & Automatic (10 min) & System config \\
+\hline
+Weekly active users & n/a & $\geq$70\,\% & Robin analytics \\
+\hline
+Admin documentation & None & 1 runbook + 1 user guide & Company wiki \\
+\hline
+Likelihood of expanding to second office & Low & High & Sponsor assessment \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Project Scope}
+
+\subsection{What Is and Is Not in Scope}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+\textbf{In scope} & \textbf{Out of scope} \\
+\hline
+Robin tenant setup, Google SSO, two-way calendar sync. & New office furniture or physical re-layout. \\
+\hline
+Modelling 5 rooms + 40 desks + 1 floor map. & Visitor-management / reception kiosk. \\
+\hline
+Two re-used Android tablets as room displays. & Purchase of new room-display hardware. \\
+\hline
+Auto-release of no-show bookings. & Parking-space booking. \\
+\hline
+User training (1 lunch-and-learn + 1 written guide). & Integration with HR systems or payroll. \\
+\hline
+Admin runbook on the company wiki. & Long-term occupancy analytics dashboard (separate project). \\
+\hline
+Post-launch survey + 2-week hypercare. & Multi-site rollout to other offices. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Team Roles and Members}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Member} & \textbf{Role} & \textbf{Responsibilities} \\
+\hline
+Tomas K. & Project Manager & Plan oversight, deadlines, decisions, status reviews. \\
+\hline
+Lukas M. & Integrations & Google Workspace SSO, calendar sync, floor-map import. \\
+\hline
+Greta S. & Finance / Vendor & Budget, vendor contract, DPA, invoicing. \\
+\hline
+Matas P. & Communications / Training & Promotion, training materials, user guide, survey. \\
+\hline
+Ieva R. & Rollout / Support & Room displays, hypercare, runbook, support intake. \\
+\hline
+Robin (vendor) & Supplier & SaaS platform, mobile apps, support escalations. \\
+\hline
+CTO & Sponsor & Budget approval, scope sign-off. \\
+\hline
+Head of IT & Mentor & Advice, alignment with company IT standards. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Project Management Scheme}
+
+\begin{itemize}[nosep]
+    \item The sponsor (CTO) approves the baseline scope, budget, and key decisions no later than 2026-04-12.
+    \item The project manager updates the schedule, pilot status, risks, and decisions every Monday from 2026-03-16 until go-live.
+    \item Tenant setup and integrations start after vendor contract is signed (by 2026-04-05). The pilot runs 2026-04-13 - 2026-04-26.
+    \item Any change exceeding 50~EUR or any delay that threatens the 2026-05-16 go-live requires project manager approval on the same business day.
+    \item Go-live and 2-week hypercare take place from 2026-05-16 after pilot sign-off and final runbook handover.
+\end{itemize}
+
+\subsection{Communication Plan}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Channel} & \textbf{Frequency} & \textbf{Purpose} \\
+\hline
+Slack channel & Daily & Quick questions, operational updates. \\
+\hline
+Discord / Meet call & Every Mon., 20:00 & Weekly status (15 min), decisions. \\
+\hline
+Confluence / Drive & Ongoing & Specs, runbook, vendor docs. \\
+\hline
+Email & As needed & Official communication with vendor, HR, facilities. \\
+\hline
+In-person meeting & 03/16, 04/13, 05/16 & Kick-off, pilot review, go-live. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\pagebreak
+\section{Key Risks and Mitigation}
+
+Risks are managed proactively: identified in advance, assessed on probability (1-5) and impact (1-5) scales, and reviewed weekly.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|l|c|c|c|X|}
+\hline
+\textbf{Risk} & \textbf{Prob.} & \textbf{Imp.} & \textbf{Score} & \textbf{Preventive Action} \\
+\hline
+R1: Low user adoption (people keep using Calendar directly) & 3 & 4 & 12 & Two-way sync + manager mandate + training + Slack reminders. \\
+\hline
+R2: Google Workspace sync breakage / mis-permissions & 2 & 5 & 10 & Dedicated service account, staging tenant, restore drill before go-live. \\
+\hline
+R3: Robin pricing change pushes over budget & 2 & 4 & 8 & Lock annual quote in writing, documented fallback to Joan free tier (rooms only). \\
+\hline
+R4: Vendor outage on a busy day & 2 & 3 & 6 & Calendar fallback documented, runbook for manual desk allocation. \\
+\hline
+R5: Room-display tablets unreliable (Wi-Fi/power) & 3 & 2 & 6 & Wired power, static IP, weekly health check, spare tablet on shelf. \\
+\hline
+R6: Team member dropout & 2 & 3 & 6 & All config in Git/Confluence, pair-docs, tasks reassigned within 2 days. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Risk Priority Matrix}
+
+Visual risk matrix by probability and impact:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\diagbox{\textbf{Prob.}}{\textbf{Imp.}} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} \\
+\hline
+\textbf{5} & \cellcolor{riskmed}5 & \cellcolor{riskhigh}10 & \cellcolor{riskhigh}15 & \cellcolor{riskhigh}20 & \cellcolor{riskhigh}25 \\
+\hline
+\textbf{4} & \cellcolor{risklow}4 & \cellcolor{riskmed}8 & \cellcolor{riskhigh}12 & \cellcolor{riskhigh}16 & \cellcolor{riskhigh}20 \\
+\hline
+\textbf{3} & \cellcolor{risklow}3 & \cellcolor{riskmed}\textbf{R5}\,(6) & \cellcolor{riskmed}9 & \cellcolor{riskhigh}\textbf{R1}\,(12) & \cellcolor{riskhigh}15 \\
+\hline
+\textbf{2} & \cellcolor{risklow}2 & \cellcolor{risklow}4 & \cellcolor{riskmed}\textbf{R4, R6}\,(6) & \cellcolor{riskmed}\textbf{R3}\,(8) & \cellcolor{riskhigh}\textbf{R2}\,(10) \\
+\hline
+\textbf{1} & \cellcolor{risklow}1 & \cellcolor{risklow}2 & \cellcolor{risklow}3 & \cellcolor{risklow}4 & \cellcolor{riskmed}5 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{itemize}[nosep]
+    \item \colorbox{riskhigh}{Red} - high risk (score $\geq$10): R1, R2 - preventive plan required.
+    \item \colorbox{riskmed}{Yellow} - medium risk (5-9): R3, R4, R5, R6 - monitor and maintain contingency plan.
+    \item \colorbox{risklow}{Green} - low risk ($\leq$4): no special action required.
+\end{itemize}
+
+\section{Priority Matrix}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|c|c|c|X|}
+\hline
+\textbf{Parameter} & \textbf{Fixed} & \textbf{Optimize} & \textbf{Flexible} & \textbf{Justification} \\
+\hline
+Cost (budget) & X & & & 800~EUR ceiling, sponsor-imposed cap for this phase. \\
+\hline
+Time (go-live) & & X & & Primary go-live 05-16, backup 05-23. We optimize to deliver on time. \\
+\hline
+Scope & & & X & Hot-desking can launch with rooms first and desks the week after. Floor map can ship in v1 with only the main floor. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Budget}
+
+Calculated for \textbf{60 employees, 5 rooms, 40 desks, 2 room displays}.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|X|c|c|c|}
+\hline
+\textbf{Category} & \textbf{Qty} & \textbf{Unit Price} & \textbf{Total} \\
+\hline
+Robin SaaS (paid tier, first 2 months) & 2 mo & 180~EUR & 360~EUR \\
+\hline
+Re-used Android tablets (wall mount + cable) & 2 & 25~EUR & 50~EUR \\
+\hline
+QR-code printing for desks (labels) & 40 & 0.40~EUR & 16~EUR \\
+\hline
+Posters / training one-pager (printing) & 30 & 0.50~EUR & 15~EUR \\
+\hline
+Lunch-and-learn catering & 1 set & 80~EUR & 80~EUR \\
+\hline
+Miscellaneous (cables, brackets, USB-C PSU) & 1 set & 40~EUR & 40~EUR \\
+\hline
+Project-team compensation (5 $\times$ 18~EUR) & 5 & 18~EUR & 90~EUR \\
+\hline
+\textbf{Total before buffer} & & & \textbf{651~EUR} \\
+\hline
+\textbf{Buffer (15\,\%)} & & & \textbf{98~EUR} \\
+\hline
+\textbf{GRAND TOTAL} & & & \textbf{749~EUR} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Project-team compensation:} The 5 project-team members each receive an 18~EUR symbolic compensation (covering lunch on workshop days and after-hours work), totalling 5 $\times$ 18 = 90~EUR.
+
+\textbf{Funding:} The company IT budget covers 100\,\% of the cost, and there are no end-user fees. If Robin's pricing increases mid-project, the documented fallback (Joan free tier for rooms only + Google Calendar for desks) removes the 360~EUR SaaS line entirely, keeping the project well under the 800~EUR cap.
+
+
+\end{document}
